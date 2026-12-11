@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cazadores Geométricos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F0;--ink:#2B1A12;--mut:#8A7568;--or:#FF6A3D;--li:#B177ED;--bl:#7DB8F2;--gr:#69E094;--co:#F47B6A;--ye:#FFD93B;--pe:#FFE0C2;--r:24px;--sh:0 10px 30px #3b2a2014;--glass:#ffffff7a;--gb:1px solid #ffffffb0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,sans-serif;background:#F3E9DF;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif;font-weight:700;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:0}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:700px){body{align-items:center;padding:24px 0}.app{min-height:860px;max-height:92vh;border-radius:44px;border:10px solid #2b1a12;box-shadow:0 40px 90px #0005}}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 0 110px;display:none;background:var(--bg);scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:block;animation:inS .6s cubic-bezier(.22,.8,.26,1)}
+.screen.on.back{animation:inS .6s cubic-bezier(.22,.8,.26,1)}
+@keyframes inS{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inB{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+.glass{background:var(--glass);backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);border:var(--gb);box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ===== Splash ===== -->
+<style>
+#splash{position:absolute;inset:0;z-index:60;background:var(--or);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .7s,transform .7s}
+#splash.off{opacity:0;transform:scale(1.05);pointer-events:none}
+.logo{font-family:Fredoka;font-weight:700;font-size:44px;line-height:.95;color:#fff;text-align:center;letter-spacing:-.02em}
+.logo span{display:inline-block;animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}
+.logo .l2{color:var(--ye)}.logo .l2 span{animation-name:popY}
+.mark{width:84px;height:84px;animation:spin 1.6s cubic-bezier(.6,0,.2,1) both}
+.tap{margin-top:18px;padding:14px 26px;border-radius:99px;background:#fff;color:var(--or);font-family:Fredoka;font-size:17px;box-shadow:0 10px 30px #0003;animation:pop .6s both,beat 1.6s 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.blob{position:absolute;border-radius:50%;opacity:.9;animation:float 3s ease-in-out infinite alternate}
+@keyframes pop{from{transform:translateY(30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes popY{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{from{transform:rotate(-200deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes float{to{transform:translateY(-14px)}}
+#tele{position:absolute;inset:0;z-index:55;background:radial-gradient(circle at 50% 50%,#fff,var(--pe));opacity:0;pointer-events:none;transition:opacity .45s}
+#tele.on{opacity:1}
+</style>
+<div id="splash">
+  <div class="blob" style="width:160px;height:160px;background:var(--li);left:-50px;top:14%"></div>
+  <div class="blob" style="width:110px;height:110px;background:var(--ye);right:-30px;top:30%;animation-delay:.6s"></div>
+  <div class="blob" style="width:200px;height:200px;background:var(--bl);left:30%;bottom:-80px;animation-delay:1.1s"></div>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff"/><path d="M50 14 L62 50 L50 86 L38 50Z" fill="var(--or)"/><path d="M14 50 L50 38 L86 50 L50 62Z" fill="var(--ye)"/><circle cx="50" cy="50" r="7" fill="#2B1A12"/></svg>
+  <div class="logo"><div id="w1"></div><div class="l2" id="w2"></div></div>
+  <p style="color:#fff;font-weight:800;font-size:12px;letter-spacing:3px;animation:pop .6s 1.1s both">TEATRO ROMEA · MURCIA</p>
+</div>
+<div id="tele"></div>
+
+<!-- ===== Login ===== -->
+<style>
+.center{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px 22px 40px;gap:14px;position:relative}
+.h-big{font-size:34px;line-height:1.02}.h-big b{color:var(--or)}
+.sub{color:var(--mut);font-weight:700;font-size:14px}
+.seg{display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:var(--sh)}
+.seg button{flex:1;padding:12px;border-radius:99px;font-family:Fredoka;font-size:16px;color:var(--mut);transition:.3s}
+.seg button.on{background:var(--ink);color:#fff}
+.field{background:#fff;border-radius:18px;padding:12px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:900;color:var(--mut);letter-spacing:1px}
+.field input{border:0;outline:0;font:900 17px Nunito;color:var(--ink);background:0;width:100%}
+.avs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.avs button{flex:0 0 auto;width:62px;height:62px;border-radius:22px;background:var(--c);display:grid;place-items:center;transition:.25s;border:3px solid transparent}
+.avs button.on{border-color:var(--ink);transform:scale(1.08)}
+.avs svg{width:40px;height:40px}
+.cta{padding:16px;border-radius:20px;background:var(--or);color:#fff;font-family:Fredoka;font-size:19px;box-shadow:0 8px 24px #ff6a3d55;transition:transform .15s}
+.cta:active{transform:scale(.97)}.cta.dark{background:var(--ink);box-shadow:0 8px 24px #2b1a1233}
+.note{font-size:12px;color:var(--mut);text-align:center}
+</style>
+<section class="screen" id="s-login">
+  <div class="center">
+    <div class="blob" style="width:140px;height:140px;background:var(--pe);right:-40px;top:40px;z-index:0"></div>
+    <h1 class="h-big">¡Hola,<br><b>detective!</b></h1>
+    <p class="sub">Entra para empezar la caza en el Teatro Romea.</p>
+    <div class="seg"><button class="on" id="rAl" onclick="setRole('al')">Alumno/a</button><button id="rPr" onclick="setRole('pr')">Profesor/a</button></div>
+    <div id="fAl">
+      <div class="field" style="margin-bottom:10px"><label>TU NOMBRE EN EL JUEGO (NICK)</label><input id="nick" placeholder="Ej. Compás Veloz" maxlength="18"></div>
+      <div class="field" style="margin-bottom:10px"><label>ELIGE TU AVATAR</label><div class="avs" id="avs"></div></div>
+      <p class="note" style="margin-bottom:12px">La app te da un número secreto para que tu profe sepa quién eres sin usar tu nombre real.</p>
+      <button class="cta" onclick="loginAl()">Empezar a jugar</button>
+    </div>
+    <div id="fPr" style="display:none">
+      <div class="field" style="margin-bottom:10px"><label>USUARIO</label><input placeholder="profe"></div>
+      <div class="field" style="margin-bottom:10px"><label>CONTRASEÑA</label><input type="password" placeholder="••••••"></div>
+      <p class="note" style="margin-bottom:12px">Prototipo: entra con cualquier usuario y contraseña.</p>
+      <button class="cta dark" onclick="loginPr()">Ver mi clase</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Top bar ===== -->
+<style>
+.top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(var(--bg) 55%,transparent);pointer-events:none}
+.top>*{pointer-events:auto}.top.hide{display:none}
+.pav{width:46px;height:46px;border-radius:17px;background:var(--c,var(--ye));display:grid;place-items:center;box-shadow:var(--sh);transition:.2s}
+.pav:active{transform:scale(.94)}.pav svg{width:30px;height:30px}
+.lv{flex:1}.lv small{font-size:11px;font-weight:900;color:var(--mut);letter-spacing:1px}
+.bar{height:9px;background:#fff;border-radius:99px;overflow:hidden;margin-top:4px;box-shadow:inset 0 0 0 1px #0000000d}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),var(--ye));border-radius:99px;transition:width .6s}
+.xp{font-family:Fredoka;font-size:18px;background:#fff;border-radius:99px;padding:6px 12px;box-shadow:var(--sh)}.xp b{color:var(--or)}
+</style>
+<header class="top hide" id="top">
+  <button class="pav" id="pav" onclick="openSheet('profile')"></button>
+  <div class="lv"><small id="lvlTxt">NIVEL 1 · APRENDIZ</small><div class="bar"><i id="xpBar"></i></div></div>
+  <div class="xp"><b id="xpTxt">0</b> XP</div>
+</header>
+
+<!-- ===== Home ===== -->
+<style>
+.hero{position:relative;height:470px;overflow:hidden;background:linear-gradient(#CDE4FF,#FFF1E2 70%)}
+.hero svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:118%;max-width:540px;height:auto}
+.hero .sun{position:absolute;left:34px;top:84px;width:70px;height:70px;border-radius:50%;background:var(--ye);box-shadow:0 0 0 14px #ffd93b33;animation:float 4s ease-in-out infinite alternate}
+.pill{position:absolute;padding:8px 14px;border-radius:99px;font-family:Fredoka;font-size:14px;color:#fff;box-shadow:var(--sh);animation:drift 2.6s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(-4deg)}100%{transform:translate(6px,-26px) rotate(5deg)}}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.sec2{margin-top:14px;background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);display:flex;align-items:center;gap:12px;width:100%;text-align:left}.sec2 .ic{width:44px;height:44px;border-radius:14px;background:var(--c);display:grid;place-items:center;flex:0 0 auto}.sec2 .ic svg{width:28px;height:28px}.sec2 small{display:block;color:var(--mut);font-weight:900;font-size:10px;letter-spacing:1px}.sec2 b{font-family:Fredoka;font-weight:600;font-size:15px}
+.helpb{position:absolute;right:16px;top:76px;width:40px;height:40px;border-radius:50%;background:#fff;font-family:Fredoka;font-size:20px;box-shadow:var(--sh)}
+.wrap{padding:0 18px}
+.ttl{font-size:28px;line-height:1.05;margin-top:18px}.ttl b{color:var(--or)}
+.p{color:var(--mut);font-size:15px;line-height:1.5;margin-top:8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:900;box-shadow:var(--sh)}
+.chip.c1{background:var(--li);color:#fff}.chip.c2{background:var(--bl);color:#fff}.chip.c3{background:var(--gr);color:#1b3a24}
+.next{margin-top:16px;background:var(--ink);color:#fff;border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 14px 30px #2b1a1233;width:100%;text-align:left}
+.next .ic{width:52px;height:52px;border-radius:18px;background:var(--c);display:grid;place-items:center;flex:0 0 auto}
+.next .ic svg{width:34px;height:34px}
+.next small{display:block;color:#ffffffaa;font-weight:800;font-size:11px;letter-spacing:1px}
+.next b{font-family:Fredoka;font-size:18px;font-weight:600}.next .go{margin-left:auto;font-size:22px}
+</style>
+<section class="screen" id="s-home">
+  <div class="hero">
+    <div class="sun"></div>
+    <svg viewBox="0 0 520 300" aria-label="Ilustración del Teatro Romea">
+      <ellipse cx="60" cy="250" rx="70" ry="50" fill="#69E094"/><ellipse cx="470" cy="245" rx="80" ry="55" fill="#8FE2A8"/>
+      <rect x="0" y="262" width="520" height="40" fill="#F4D8BE"/>
+      <rect x="60" y="110" width="400" height="160" rx="6" fill="#FFCBA6"/><rect x="60" y="200" width="400" height="70" fill="#E9D7C6"/><rect x="185" y="90" width="150" height="180" fill="#FFB98A"/>
+      <rect x="60" y="104" width="400" height="8" fill="#fff"/><rect x="185" y="84" width="150" height="8" fill="#fff"/>
+      <path d="M200 84 a22 22 0 0 1 44 0z M238 80 a22 22 0 0 1 44 0z M276 84 a22 22 0 0 1 44 0z" fill="#fff"/>
+      <circle cx="222" cy="72" r="7" fill="#FFB98A"/><circle cx="260" cy="68" r="7" fill="#FFB98A"/><circle cx="298" cy="72" r="7" fill="#FFB98A"/>
+      <rect x="205" y="122" width="110" height="20" rx="4" fill="#fff"/><text x="260" y="137" font-family="Fredoka" font-weight="700" font-size="11" fill="#B4311C" text-anchor="middle">TEATRO DE ROMEA</text>
+      <g fill="#fff"><path d="M85 200v-40a14 14 0 0 1 28 0v40z"/><path d="M130 200v-40a14 14 0 0 1 28 0v40z"/><path d="M205 200v-40a14 14 0 0 1 28 0v40z"/><path d="M246 200v-40a14 14 0 0 1 28 0v40z"/><path d="M287 200v-40a14 14 0 0 1 28 0v40z"/><path d="M362 200v-40a14 14 0 0 1 28 0v40z"/><path d="M407 200v-40a14 14 0 0 1 28 0v40z"/></g>
+      <g fill="#7DB8F2"><path d="M89 198v-38a10 10 0 0 1 20 0v38z"/><path d="M134 198v-38a10 10 0 0 1 20 0v38z"/><path d="M209 198v-38a10 10 0 0 1 20 0v38z"/><path d="M250 198v-38a10 10 0 0 1 20 0v38z"/><path d="M291 198v-38a10 10 0 0 1 20 0v38z"/><path d="M366 198v-38a10 10 0 0 1 20 0v38z"/><path d="M411 198v-38a10 10 0 0 1 20 0v38z"/></g>
+      <rect x="180" y="206" width="160" height="8" rx="3" fill="#fff"/>
+      <g fill="#2B1A12"><path d="M205 270v-38a14 14 0 0 1 28 0v38z"/><path d="M246 270v-38a14 14 0 0 1 28 0v38z"/><path d="M287 270v-38a14 14 0 0 1 28 0v38z"/></g>
+      <g fill="#FF8A5B" opacity=".9"><path d="M209 270v-36a10 10 0 0 1 20 0v36z"/><path d="M250 270v-36a10 10 0 0 1 20 0v36z"/><path d="M291 270v-36a10 10 0 0 1 20 0v36z"/></g>
+      <path d="M95 270v-34a12 12 0 0 1 24 0v34z M401 270v-34a12 12 0 0 1 24 0v34z" fill="#fff"/>
+      <line x1="260" y1="40" x2="260" y2="275" stroke="#FF6A3D" stroke-width="3" stroke-dasharray="6 7" opacity=".9"/>
+    </svg>
+    <span class="pill" style="left:18px;top:200px;background:var(--li)">simetría</span>
+    <span class="pill" style="right:34px;top:130px;background:var(--or);animation-delay:.9s">arco</span>
+    <span class="pill" style="right:18px;top:230px;background:var(--bl);animation-delay:1.6s">paralelas</span><span class="pill" style="left:60px;top:120px;background:var(--gr);color:#1b3a24;animation-delay:.4s">espiral</span>
+    <button class="helpb" onclick="openSheet('help')">?</button>
+  </div>
+  <div class="wrap">
+    <h2 class="ttl rv">Tu misión,<br><b id="homeNick">detective</b></h2>
+    <p class="p rv">El Teatro Romea esconde rectas, arcos, espirales y una simetría casi perfecta. Recorre el mapa, apunta con la cámara y descubre cómo se construye cada figura.</p>
+    <div class="chips rv"><span class="chip c1">1.º ESO</span><span class="chip c2">Plástica, Visual y Audiovisual</span><span class="chip c3" id="chipN"></span></div>
+    <button class="next rv" onclick="go('map')"><div class="ic" style="--c:var(--or)"><span style="font-size:28px">🧭</span></div><div><small>MAPA DEL TEATRO</small><b>Empezar a cazar</b></div><span class="go">›</span></button>
+    <div style="height:30px"></div>
+  </div>
+</section>
+
+<!-- ===== Mapa ===== -->
+<style>
+.mh{padding:calc(76px + env(safe-area-inset-top)) 18px 0}
+.mh h2{font-size:26px}.mh p{color:var(--mut);font-weight:700;font-size:13px}
+.mapwrap{position:absolute;inset:0;overflow:auto;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y;padding:calc(70px + env(safe-area-inset-top)) 0 90px}
+.zoomctl{position:absolute;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;border-radius:16px;overflow:hidden}.zoomctl button{width:40px;height:40px;font-family:Fredoka;font-size:20px;color:var(--ink)}.zoomctl button+button{border-top:1px solid #0001}
+.mapwrap::-webkit-scrollbar{display:none}
+.plan{position:relative;width:900px;height:1180px;zoom:var(--s,1);margin:0 auto}
+.plan>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);width:64px;height:76px;padding:0;background:0;transition:transform .2s}
+.pin:active{transform:translate(-50%,-100%) scale(.94)}
+.pin .b{width:56px;height:56px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--li);border:4px solid #fff;box-shadow:0 10px 24px #0003;display:grid;place-items:center;margin:0 auto}
+.pin .b svg{transform:rotate(45deg);width:30px;height:30px}
+.pin.done .b{background:var(--gr)}.pin.done .b svg{stroke:#1b3a24}
+.pin .n{position:absolute;top:-6px;right:0;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-family:Fredoka;font-size:12px;display:grid;place-items:center;border:2px solid #fff}
+.pin.done .n{background:#2e9e4f}
+.pin::after{content:"";position:absolute;left:50%;bottom:4px;width:22px;height:8px;background:#0002;border-radius:50%;transform:translateX(-50%);filter:blur(2px)}
+.pin:not(.done) .b{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(-45deg) translate(0,0)}50%{transform:rotate(-45deg) translate(-4px,-4px)}}
+.legend{position:absolute;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;border-radius:18px;padding:10px 14px;font-size:12px;font-weight:800;display:flex;gap:10px;align-items:center}
+.legend b{font-family:Fredoka;font-size:16px}
+.mini{display:flex;gap:4px;margin-left:auto}.mini i{width:8px;height:8px;border-radius:50%;background:#0002}.mini i.on{background:var(--gr)}
+</style>
+<section class="screen" id="s-map" style="padding:0">
+  <div class="mapwrap" id="mapwrap"><div class="plan" id="plan"></div></div>
+  <div class="zoomctl glass"><button onclick="zoomMap(-.15)">−</button><button onclick="fitMap()">⤢</button><button onclick="zoomMap(.15)">+</button></div>
+</section>
+
+<!-- ===== Misión ===== -->
+<style>
+.mhead{display:flex;align-items:center;gap:10px;padding:calc(74px + env(safe-area-inset-top)) 14px 10px}
+.bk{width:40px;height:40px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-size:20px;flex:0 0 auto}
+.mhead small{display:block;color:var(--or);font-weight:900;font-size:11px;letter-spacing:1px}
+.mhead h2{font-size:20px;line-height:1.1}
+.cam{margin:0 10px;border-radius:26px;overflow:hidden;position:relative;background:#111;box-shadow:0 18px 40px #2b1a1233;aspect-ratio:16/10}
+.cam .mv{position:absolute;inset:0;transform-origin:var(--fx,50%) var(--fy,50%);transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.cam.ph-search .mv{animation:seek 7s ease-in-out infinite alternate}
+.cam.ph-steps .mv{transform:scale(var(--z,1));animation:hand 10s ease-in-out infinite alternate}
+@keyframes seek{0%{transform:scale(1) translate(0,0)}45%{transform:scale(1.25) translate(1%,1%)}100%{transform:scale(1.5) translate(-.5%,-.5%)}}
+@keyframes hand{0%{transform:scale(var(--z,1)) translate(.4%,.3%)}100%{transform:scale(var(--z,1)) translate(-.4%,-.4%)}}
+.cam img{width:100%;height:100%;display:block;object-fit:fill}
+.cam svg.lay{position:absolute;inset:0;width:100%;height:100%}
+.closed{position:absolute;inset:0;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;transition:opacity .6s}
+.closed .ico{width:70px;height:70px}
+.closed button{padding:14px 22px;border-radius:99px;font-family:Fredoka;font-size:17px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.closed small{font-weight:800;letter-spacing:1px;font-size:11px;opacity:.9}
+.closed.off{opacity:0;pointer-events:none}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud>*{pointer-events:auto}
+.corner{position:absolute;width:24px;height:24px;border:3px solid #fff;opacity:.85;pointer-events:none!important}
+.tl{left:10px;top:10px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.tr{right:10px;top:10px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}.bl{left:10px;bottom:10px;border-right:0;border-top:0;border-radius:0 0 0 8px}.br{right:10px;bottom:10px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.rec{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;color:#fff;border-radius:99px;padding:5px 10px;background:#0006;backdrop-filter:blur(8px)}
+.rec i{width:7px;height:7px;border-radius:50%;background:#ff3b3b;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.prog{position:absolute;top:12px;left:12px;display:flex;gap:4px;padding:7px 9px;border-radius:99px}
+.prog i{width:14px;height:4px;border-radius:9px;background:#ffffff66}.prog i.on{background:var(--or)}
+.msg{position:absolute;max-width:62%;padding:10px 13px;border-radius:18px;font-size:13px;line-height:1.35;font-weight:800;color:var(--ink);animation:msgin .5s cubic-bezier(.2,.8,.2,1)}
+.msg b{display:block;font-family:Fredoka;color:var(--or);font-size:11px;letter-spacing:1px;margin-bottom:2px}
+.msg.tl{left:12px;top:46px}.msg.tr{right:12px;top:46px}.msg.bl{left:12px;bottom:14px}.msg.br{right:12px;bottom:66px}
+@keyframes msgin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.ctl{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;padding:4px;border-radius:99px}
+.ctl button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--ink);transition:.2s}
+.ctl button.go{width:auto;padding:0 16px;border-radius:99px;background:var(--or);color:#fff;font-family:Fredoka;font-size:15px}
+.ctl button:disabled{opacity:.35}
+.found{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:22px;text-align:center;width:78%;animation:msgin .6s cubic-bezier(.2,.8,.2,1)}
+.found .ck{width:54px;height:54px;border-radius:50%;background:var(--gr);display:grid;place-items:center;margin:0 auto 6px;font-size:26px;animation:popp .6s cubic-bezier(.3,1.6,.6,1)}
+.found h3{font-size:20px;line-height:1.05}.found p{font-size:12px;font-weight:800;color:var(--mut);margin-top:4px}
+.okb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 14px;border-radius:99px;font-family:Fredoka;font-size:13px;color:#1b3a24;background:#69E094ee;white-space:nowrap;animation:msgin .5s}
+.pulse{position:absolute;left:var(--fx,50%);top:var(--fy,50%);width:110px;height:110px;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #ffffff33;animation:pul 1.6s ease-out infinite;pointer-events:none!important}
+@keyframes pul{0%{transform:translate(-50%,-50%) scale(.7);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+.panel{margin:12px 14px 0;background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);min-height:120px;animation:fade .4s}
+.panel .n{font-family:Fredoka;color:var(--or);font-size:12px;letter-spacing:1.5px}
+.panel p{font-size:15px;line-height:1.45;margin-top:4px;font-weight:600;min-height:44px}
+.dots{display:flex;gap:6px;margin:10px 0 12px}.dots i{flex:1;height:6px;border-radius:9px;background:#F0E6DC}.dots i.on{background:var(--or)}
+.ctr{display:flex;gap:8px;align-items:center}
+.rb{width:50px;height:50px;border-radius:16px;background:#F6EEE6;font-size:20px;display:grid;place-items:center;flex:0 0 auto;transition:.15s}.rb:active{transform:scale(.94)}.rb:disabled{opacity:.35}
+.rb.main{flex:1;width:auto;background:var(--or);color:#fff;font-family:Fredoka;font-size:17px;box-shadow:0 8px 20px #ff6a3d55}
+.foundp{display:flex;gap:12px;align-items:center}.foundp .ck{width:54px;height:54px;border-radius:50%;background:var(--gr);display:grid;place-items:center;font-size:26px;flex:0 0 auto;animation:popp .6s cubic-bezier(.3,1.6,.6,1)}
+.foundp h3{font-size:19px;line-height:1.05}.foundp small{display:block;font-size:12px;font-weight:800;color:var(--mut);margin-top:3px}
+/* trazos */
+.d{fill:none;stroke:var(--or);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px #000c) drop-shadow(0 0 6px #0008);animation:draw 1.1s ease-out forwards}
+.d.w{stroke:#fff}.d.y{stroke:var(--ye)}.d.l{stroke:#D7A6FF}.d.g{stroke:var(--gr)}.d.b{stroke:#8CC8FF}
+.d.thin{stroke-width:2.5;opacity:.9}.d.fat{stroke-width:7}
+.d.dash{stroke-dasharray:.02 .015;stroke-dashoffset:0;animation:fade .9s both}
+.pt{fill:var(--ye);stroke:#2B1A12;stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:popp .5s cubic-bezier(.3,1.6,.6,1) forwards;transform:scale(0)}
+.lb{font:900 30px Nunito,sans-serif;fill:#fff;paint-order:stroke;stroke:#2B1A12;stroke-width:7px;animation:fade .5s .4s both}
+.prev .d{animation:none!important;stroke-dashoffset:0!important;opacity:.6}.prev .pt{animation:none!important;transform:none!important;opacity:.6}.prev .lb{animation:none!important;opacity:.6}
+.paper .d{stroke:var(--ink)!important;filter:none;stroke-width:2.2;animation:none;stroke-dashoffset:0;opacity:1}.paper .d.w,.paper .d.y{stroke:#8A7568!important}.paper .d.thin{stroke-width:1.4}.paper .d.fat{stroke-width:3}.paper .pt{animation:none;transform:none;fill:var(--or)}.paper .lb{fill:var(--ink);stroke:#fff;stroke-width:4px;animation:none}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes popp{to{transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.below{margin:14px 14px 0;display:none}
+.below.on{display:block;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.quiz{background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);border:3px solid var(--li)}
+.quiz h3{font-size:15px;color:var(--li);margin-bottom:6px}
+.quiz p{font-size:15px;margin-bottom:8px;line-height:1.4;font-weight:700}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:#F6EEE6;font-weight:800;font-size:14px;margin-top:7px;border:2px solid transparent;transition:.2s}
+.opt.ok{border-color:var(--gr);background:#e6fbe9}.opt.ko{border-color:var(--co);background:#ffe9e6;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.up{background:linear-gradient(135deg,var(--pe),#fff);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);margin-top:12px}
+.up h3{font-size:16px}.up p{font-size:13px;color:var(--mut);font-weight:700;margin:4px 0 10px}
+.up label{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:16px;border:2px dashed var(--or);color:var(--or);font-family:Fredoka;font-size:15px;cursor:pointer}
+.up input{display:none}.up img{width:100%;border-radius:14px;margin-top:10px;max-height:220px;object-fit:cover}
+.tomap{width:100%;margin-top:12px;padding:16px;border-radius:18px;background:var(--ink);color:#fff;font-family:Fredoka;font-size:17px;box-shadow:0 10px 24px #2b1a1233}
+.curr{margin:12px 18px 0;font-size:12px;color:var(--mut);line-height:1.5;font-weight:700}.curr b{color:var(--or)}
+</style>
+<section class="screen" id="s-mission">
+  <div class="mhead"><button class="bk" onclick="back()">‹</button><div><small id="mWhere"></small><h2 id="mTitle"></h2></div></div>
+  <div class="cam" id="cam"></div>
+  <div class="panel" id="panel"></div>
+  <p class="curr" id="mCurr"></p>
+  <div class="below" id="below">
+    <div class="quiz"><h3>🎯 Pregunta rápida</h3><p id="qTxt"></p><div id="qOpts"></div></div>
+    <div class="up"><h3>✏️ Ahora en papel</h3><p id="upTxt"></p><label>📷 Subir foto de mi lámina (+30 XP)<input type="file" accept="image/*" onchange="upload(this)"></label><div id="upPrev"></div></div>
+    <button class="tomap" onclick="teleport()">🧭 Volver al mapa</button>
+  </div>
+</section>
+
+<!-- ===== Mochila ===== -->
+<style>
+.tabs{display:flex;gap:6px;padding:12px 18px 0}
+.tabs button{flex:1;padding:10px 6px;border-radius:99px;background:#fff;font-family:Fredoka;font-size:13px;color:var(--mut);box-shadow:var(--sh)}
+.tabs button.on{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 18px 0}
+.fig{background:#fff;border-radius:20px;padding:8px;box-shadow:var(--sh);animation:fade .5s;transition:transform .15s}button.fig:active{transform:scale(.96)}
+.fig .pp{aspect-ratio:16/10;border-radius:14px;background:#FFFDF8;background-image:linear-gradient(#0000000a 1px,transparent 1px),linear-gradient(90deg,#0000000a 1px,transparent 1px);background-size:12.5% 20%;overflow:hidden;position:relative}
+.fig .pp svg,.fig .pp img{width:100%;height:100%;display:block}
+.fig b{display:block;font-size:12px;margin-top:6px;font-family:Fredoka;font-weight:600}
+.fig small{font-size:10px;color:var(--mut);font-weight:800}
+.empty{grid-column:1/-1;background:#fff;border-radius:18px;padding:16px;color:var(--mut);font-weight:700;font-size:13px;text-align:center}
+.prize{margin:12px 18px 0;border-radius:22px;padding:16px;background:linear-gradient(135deg,var(--ye),var(--or));color:#2B1A12;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px #ff6a3d44}
+.prize b{font-family:Fredoka;font-size:20px;display:block;line-height:1}
+.share{margin:14px 18px 0;width:calc(100% - 36px);padding:15px;border-radius:18px;background:var(--li);color:#fff;font-family:Fredoka;font-size:17px;box-shadow:0 8px 20px #b177ed55}
+</style>
+<section class="screen" id="s-bag">
+  <div class="mh"><h2>Tu mochila</h2><p>Lo que has encontrado, escaneado y dibujado.</p></div>
+  <div id="prizeBox"></div>
+  <div class="tabs"><button class="on" onclick="bagTab(0,this)">✏️ Figuras</button><button onclick="bagTab(1,this)">📷 Fotos</button><button onclick="bagTab(2,this)">📄 Láminas</button></div>
+  <div class="grid" id="bagGrid"></div>
+  <button class="share" onclick="openSheet('share')">🎉 Compartir mis logros</button>
+</section>
+
+<!-- ===== Profe ===== -->
+<style>
+.pr{padding:calc(20px + env(safe-area-inset-top)) 18px 0}
+.pr h2{font-size:26px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi{background:#fff;border-radius:18px;padding:12px;box-shadow:var(--sh);text-align:center}
+.kpi b{font-family:Fredoka;font-size:24px;color:var(--or);display:block}.kpi small{font-size:10px;font-weight:900;color:var(--mut);letter-spacing:.5px}
+.ptabs{display:flex;gap:6px;margin:4px 0 10px}
+.ptabs button{flex:1;padding:10px;border-radius:99px;background:#fff;font-family:Fredoka;font-size:14px;color:var(--mut);box-shadow:var(--sh)}.ptabs button.on{background:var(--ink);color:#fff}
+.board{columns:2;column-gap:10px}
+.work{break-inside:avoid;background:#fff;border-radius:18px;padding:8px;box-shadow:var(--sh);margin-bottom:10px;animation:fade .5s}
+.work .pp{border-radius:12px;background:#FFFDF8;background-image:linear-gradient(#0000000a 1px,transparent 1px),linear-gradient(90deg,#0000000a 1px,transparent 1px);background-size:12.5% 20%;overflow:hidden}
+.work .pp svg,.work .pp img{width:100%;display:block}
+.work .pp img{aspect-ratio:1;object-fit:cover}
+.work .who{display:flex;align-items:center;gap:6px;margin-top:6px}
+.work .who i{width:22px;height:22px;border-radius:8px;background:var(--c);display:grid;place-items:center;flex:0 0 auto}.work .who i svg{width:15px;height:15px}
+.work .who b{font-size:11px;display:block;line-height:1.1}.work .who small{font-size:9px;color:var(--mut);font-weight:800}
+.work .st{font-size:10px;font-weight:900;margin-top:4px;color:#2e9e4f}.work .st.p{color:var(--or)}
+.stu{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:var(--sh);margin-top:10px;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
+.stu .a{width:44px;height:44px;border-radius:15px;background:var(--c);display:grid;place-items:center}.stu .a svg{width:28px;height:28px}
+.stu b{display:block;font-size:14px}.stu small{font-size:11px;color:var(--mut);font-weight:800}
+.stu .pb{height:7px;background:#F0E6DC;border-radius:9px;margin-top:6px;overflow:hidden}.stu .pb i{display:block;height:100%;background:var(--gr);border-radius:9px}
+.stu .ms{font-family:Fredoka;color:var(--or)}
+.out{margin:18px 0 0;width:100%;padding:14px;border-radius:16px;background:#fff;box-shadow:var(--sh);font-family:Fredoka;color:var(--mut)}
+</style>
+<section class="screen" id="s-prof">
+  <div class="pr">
+    <small style="font-weight:900;color:var(--mut);letter-spacing:1px;font-size:11px">PANEL DEL PROFESORADO · 1.º ESO A</small>
+    <h2>Cazadores Geométricos</h2>
+    <div class="kpis"><div class="kpi"><b>24</b><small>ALUMNOS</small></div><div class="kpi"><b>64%</b><small>FIGURAS HALLADAS</small></div><div class="kpi" id="kLam"><b>41</b><small>LÁMINAS SUBIDAS</small></div></div>
+    <p style="font-size:12px;color:var(--mut);font-weight:700;margin-bottom:8px">Datos de ejemplo. El alumnado aparece con su nick y su número, nunca con el nombre real.</p>
+    <div class="ptabs"><button class="on" onclick="profTab(0,this)">🖼️ Tablero de láminas</button><button onclick="profTab(1,this)">👥 Alumnado</button></div>
+    <div id="profBody"></div>
+    <button class="out" onclick="logout()">Cerrar sesión</button>
+  </div>
+</section>
+
+<!-- ===== Nav + hojas ===== -->
+<style>
+.nav{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;padding:6px;border-radius:99px}
+.nav.hide{display:none}
+.nav button{flex:1;position:relative;color:var(--mut);font-weight:900;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:99px;transition:.3s;z-index:1}
+.nav button span{font-size:26px;transition:transform .4s}.nav button.on span{transform:scale(1.15)}
+.nav .gl{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:99px;background:#ffffffee;box-shadow:0 4px 14px #0001,inset 0 1px 0 #fff;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-family:Fredoka;padding:10px 18px;border-radius:99px;box-shadow:0 10px 30px #0004;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:absolute;inset:0;z-index:40;background:#2b1a1266;backdrop-filter:blur(4px);display:none;align-items:flex-end}
+.ov.on{display:flex;animation:fade .3s}
+.sheet{width:100%;background:#fff;border-radius:30px 30px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));animation:upS .45s cubic-bezier(.2,.8,.2,1);max-height:82%;overflow:auto}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#E6DCD2;margin:0 auto 14px}
+@keyframes upS{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-size:22px}.sheet p{color:var(--mut);font-weight:600;font-size:14px;line-height:1.5;margin-top:6px}
+.sheet ol{margin:8px 0 0 18px;font-size:14px;line-height:1.6;font-weight:600}
+.prof{display:flex;gap:14px;align-items:center;margin-top:6px}
+.prof .pav{width:72px;height:72px;border-radius:24px}.prof .pav svg{width:46px;height:46px}
+.prof b{font-family:Fredoka;font-size:22px;display:block}.prof code{background:#F6EEE6;border-radius:8px;padding:2px 8px;font-weight:900;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.grid2 div{background:#F6EEE6;border-radius:16px;padding:10px 12px}.grid2 small{font-size:10px;font-weight:900;color:var(--mut);letter-spacing:.5px}.grid2 b{display:block;font-family:Fredoka;font-size:18px}
+.row2{display:flex;gap:8px;margin-top:14px}.row2 button{flex:1;padding:13px;border-radius:16px;background:#F6EEE6;font-family:Fredoka;font-size:15px}.row2 button.p{background:var(--or);color:#fff}
+.scard{margin-top:12px;border-radius:22px;padding:18px;background:linear-gradient(135deg,var(--li),var(--bl));color:#fff;text-align:center}
+.scard h4{font-family:Fredoka;font-size:24px;line-height:1}.scard .big{font-family:Fredoka;font-size:46px;line-height:1;margin:8px 0 2px}.scard small{font-weight:800;opacity:.9}
+.win{position:absolute;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#fff7e0,#ffd93bcc 60%,#ff6a3dcc)}
+.win.on{display:flex;animation:fade .6s}
+.win .box{background:#fff;border-radius:30px;padding:26px 22px;text-align:center;width:84%;box-shadow:0 30px 80px #0004;animation:upS .7s cubic-bezier(.2,.8,.2,1)}
+.win h2{font-size:30px;line-height:1}.win p{color:var(--mut);font-weight:700;margin:8px 0 16px}
+.win .cup{font-size:64px;animation:bob 2s infinite}
+.conf{position:absolute;top:-10px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<nav class="nav glass hide" id="nav">
+  <div class="gl" id="gl"></div>
+  <button id="n-home" class="on" onclick="go('home')"><span>🏛️</span></button>
+  <button id="n-map" onclick="go('map')"><span>🧭</span></button>
+  <button id="n-bag" onclick="go('bag')"><span>🎒</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="win" id="win"><div class="box" id="winBox"></div></div>
+
+<script>
+/* ---------- Avatares ---------- */
+const AV=[
+ {c:'#FF6A3D',s:'<svg viewBox="0 0 40 40"><path d="M6 24c0-9 6-16 14-16s14 7 14 16-6 10-14 10S6 33 6 24z" fill="#fff"/><circle cx="15" cy="22" r="2.4" fill="#2B1A12"/><circle cx="25" cy="22" r="2.4" fill="#2B1A12"/><path d="M15 28q5 4 10 0" stroke="#2B1A12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},
+ {c:'#B177ED',s:'<svg viewBox="0 0 40 40"><path d="M20 5l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/><circle cx="16" cy="19" r="2.2" fill="#2B1A12"/><circle cx="24" cy="19" r="2.2" fill="#2B1A12"/><path d="M16 25q4 3 8 0" stroke="#2B1A12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},
+ {c:'#7DB8F2',s:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fff"/><path d="M12 20q4-4 8 0t8 0" stroke="#2B1A12" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="27" r="1.8" fill="#2B1A12"/></svg>'},
+ {c:'#69E094',s:'<svg viewBox="0 0 40 40"><path d="M8 30L20 8l12 22z" fill="#fff"/><circle cx="16" cy="24" r="2" fill="#2B1A12"/><circle cx="24" cy="24" r="2" fill="#2B1A12"/><path d="M17 29h6" stroke="#2B1A12" stroke-width="2" stroke-linecap="round"/></svg>'},
+ {c:'#FFD93B',s:'<svg viewBox="0 0 40 40"><rect x="7" y="9" width="26" height="24" rx="8" fill="#fff"/><circle cx="15" cy="20" r="2.3" fill="#2B1A12"/><circle cx="25" cy="20" r="2.3" fill="#2B1A12"/><path d="M14 26q6 5 12 0" stroke="#2B1A12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},
+ {c:'#F47B6A',s:'<svg viewBox="0 0 40 40"><path d="M20 6c8 0 14 6 14 13 0 8-8 10-8 15H14c0-5-8-7-8-15 0-7 6-13 14-13z" fill="#fff"/><circle cx="16" cy="19" r="2.2" fill="#2B1A12"/><circle cx="24" cy="19" r="2.2" fill="#2B1A12"/><path d="M16 25q4-3 8 0" stroke="#2B1A12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}];
+
+/* ---------- Iconos de figura (pistas) ---------- */
+const I=(p)=>`<svg viewBox="0 0 48 48" fill="none" stroke="#2B1A12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={
+ par:I('<path d="M12 40V10M36 40V10M8 40h32"/>'),
+ semi:I('<path d="M8 36h32M10 36a14 14 0 0 1 28 0"/><circle cx="24" cy="36" r="2" fill="#2B1A12"/>'),
+ sim:I('<path d="M24 6v36" stroke-dasharray="4 4"/><path d="M8 34l10-16v16zM40 34L30 18v16z"/>'),
+ bis:I('<path d="M10 38h30M10 38L34 12"/><path d="M10 38L36 26" stroke-dasharray="4 4"/><path d="M22 38a12 12 0 0 0-3-8"/>'),
+ tres:I('<path d="M4 40V26a6 6 0 0 1 12 0v14M18 40V26a6 6 0 0 1 12 0v14M32 40V26a6 6 0 0 1 12 0v14"/>'),
+ conc:I('<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="6"/>'),
+ tang:I('<path d="M6 40V26a18 18 0 0 1 36 0v14"/><path d="M10 40a8 8 0 0 1 16 0M22 40a8 8 0 0 1 16 0"/><circle cx="24" cy="18" r="4"/>'),
+ tr:I('<path d="M8 10h22M19 10v30M30 10v30M30 10h4a7 7 0 0 1 0 14h-4M31 24l9 16"/>'),
+ div:I('<circle cx="24" cy="24" r="18"/><path d="M24 6v36M6 24h36M11 11l26 26M37 11L11 37"/>'),
+ arcs:I('<path d="M4 44a20 20 0 0 1 40 0M10 44a14 14 0 0 1 28 0M16 44a8 8 0 0 1 16 0"/><circle cx="24" cy="44" r="2" fill="#2B1A12"/>'),
+ esp:I('<path d="M24 26a3 3 0 0 1 6 0 6 6 0 0 1-12 0 9 9 0 0 1 18 0 12 12 0 0 1-24 0 15 15 0 0 1 30 0"/>'),
+ comp:I('<path d="M6 42V24a18 18 0 0 1 36 0v18"/><path d="M24 10v32M8 42L24 20l16 22"/>')};
+
+/* ---------- Helpers geométricos ---------- */
+const PT=(cx,cy,r,a)=>[+(cx+r*Math.cos(a*Math.PI/180)).toFixed(1),+(cy-r*Math.sin(a*Math.PI/180)).toFixed(1)];
+const diam=(cx,cy,r,a)=>{const [x1,y1]=PT(cx,cy,r,a),[x2,y2]=PT(cx,cy,r,a+180);return `M ${x1} ${y1} L ${x2} ${y2}`};
+const poly=(cx,cy,r,n,a0=0)=>Array.from({length:n},(_,i)=>PT(cx,cy,r,a0+i*360/n)).map((p,i)=>(i?'L':'M')+' '+p[0]+' '+p[1]).join(' ')+' Z';
+function spiral2(ax,ay,d,n){let p=`M ${ax+d} ${ay}`;for(let i=1;i<=n;i++){const r=i*d,c=(i%2===1)?ax:ax+d,nx=(i%2===1)?c-r:c+r;p+=` A ${r} ${r} 0 0 0 ${nx} ${ay}`}return p}
+/* ---------- Espiral (legacy) ---------- */
+function spiral2(ax,ay,d,n){let p=`M ${ax+d} ${ay}`;for(let i=1;i<=n;i++){const r=i*d,c=(i%2===1)?ax:ax+d,nx=(i%2===1)?c-r:c+r;p+=` A ${r} ${r} 0 0 0 ${nx} ${ay}`}return p}
+
+/* ---------- Misiones ---------- */
+const M=[
+{id:'paralelas',name:'Paralelas y perpendiculares',where:'FACHADA · VENTANA DE PLANTA BAJA',ic:'par',color:'#8CC8FF',photo:'img/m_ventana.jpg',pin:{x:24.5,y:85},fx:49,fy:50,z:1,
+ steps:[
+  {p:'tl',t:'Empieza por la base de la ventana: un segmento horizontal.',s:`<line class="d y" x1="432" y1="698" x2="756" y2="698" pathLength="1"/><circle class="pt" cx="432" cy="698" r="9"/><circle class="pt" cx="756" cy="698" r="9"/>`},
+  {p:'tr',t:'Levanta dos perpendiculares desde los extremos, con la escuadra. Fíjate en los ángulos rectos.',s:`<line class="d b" x1="432" y1="698" x2="432" y2="248" pathLength="1"/><line class="d b" x1="756" y1="698" x2="756" y2="248" pathLength="1"/><path class="d thin l" d="M 432 660 L 470 660 L 470 698" pathLength="1"/><path class="d thin l" d="M 756 660 L 718 660 L 718 698" pathLength="1"/>`},
+  {p:'bl',t:'Cierra con una paralela a la base. Los lados verticales son paralelos: nunca se cortan.',s:`<line class="d y" x1="432" y1="248" x2="756" y2="248" pathLength="1"/><text class="lb" x="372" y="490">∥</text>`},
+  {p:'br',t:'Remata con un arco de medio punto: centro en el punto medio del lado de arriba y radio la mitad del ancho.',s:`<circle class="pt" cx="594" cy="248" r="9"/><path class="d g fat" d="M 432 248 A 162 162 0 0 1 756 248" pathLength="1" style="animation-duration:1.6s"/>`}],
+ quiz:{q:'Los dos lados verticales de la ventana son…',o:['Paralelos entre sí y perpendiculares a la base','Oblicuos a la base','Secantes: se cortan en el centro'],ok:0},
+ lam:'Dibuja la ventana en tu lámina: base de 6 cm, lados de 8 cm y el arco de medio punto encima.',curr:'<b>Saber C</b> paralelismo y perpendicularidad · <b>Criterio 4.3</b>'},
+
+{id:'semicirc',name:'Semicircunferencia',where:'FACHADA · PUERTA LATERAL',ic:'semi',color:'#FF8A5B',photo:'img/m_arco.jpg',pin:{x:15.5,y:85},fx:50,fy:40,z:1.1,
+ steps:[
+  {p:'bl',t:'Marca los dos arranques del arco, A y B, y únelos con un segmento.',s:`<circle class="pt" cx="132" cy="465" r="9"/><circle class="pt" cx="1056" cy="465" r="9"/><text class="lb" x="92" y="520">A</text><text class="lb" x="1070" y="520">B</text><line class="d y" x1="132" y1="465" x2="1056" y2="465" pathLength="1"/>`},
+  {p:'br',t:'Traza la mediatriz de AB: dos arcos desde A y desde B con la misma abertura, y la recta que une los cortes.',s:`<path class="d thin dash w" d="M 594 60 A 560 560 0 0 0 594 750" pathLength="1"/><path class="d thin dash w" d="M 594 60 A 560 560 0 0 1 594 750" pathLength="1"/><line class="d g" x1="594" y1="40" x2="594" y2="750" pathLength="1"/><circle class="pt" cx="594" cy="465" r="10"/><text class="lb" x="612" y="515">O</text>`},
+  {p:'tl',t:'O, donde la mediatriz corta a AB, es el centro. Con centro O y radio OA, traza la semicircunferencia.',s:`<line class="d thin w" x1="594" y1="465" x2="132" y2="465" pathLength="1"/><path class="d fat" d="M 132 465 A 462 440 0 0 1 1056 465" pathLength="1" style="animation-duration:1.8s"/>`},
+  {p:'tr',t:'Es un arco de medio punto: su altura es igual al radio, la mitad del ancho de la puerta.',s:`<line class="d l" x1="594" y1="465" x2="594" y2="28" pathLength="1"/><text class="lb" x="612" y="260">r</text><text class="lb" x="340" y="445">r</text>`}],
+ quiz:{q:'¿Dónde está el centro de un arco de medio punto?',o:['En el punto más alto del arco','En el punto medio de la línea de arranque','En el suelo, bajo la puerta'],ok:1},
+ lam:'Traza un segmento AB de 10 cm, halla su mediatriz con el compás y dibuja la semicircunferencia.',curr:'<b>Saber C</b> segmentos, mediatriz, circunferencia · <b>Criterio 4.3</b>'},
+
+{id:'simetria',name:'Eje de simetría',where:'PLAZA · FACHADA COMPLETA',ic:'sim',color:'#D7A6FF',photo:'img/m_fachada.jpg',pin:{x:50,y:95},fx:50,fy:50,z:1,
+ steps:[
+  {t:'Busca dos elementos iguales, uno a cada lado. Estas dos ventanas del primer piso son gemelas.',s:`<circle class="d l" cx="396" cy="525" r="52" pathLength="1"/><circle class="d l" cx="768" cy="525" r="52" pathLength="1"/><circle class="pt" cx="396" cy="525" r="8"/><circle class="pt" cx="768" cy="525" r="8"/><text class="lb" x="350" y="465">A</text><text class="lb" x="790" y="465">B</text>`},
+  {t:'Une sus centros con un segmento AB.',s:`<line class="d y" x1="396" y1="525" x2="768" y2="525" pathLength="1"/>`},
+  {t:'Con centro en A y en B, y la misma abertura de compás, traza dos arcos que se corten arriba y abajo.',s:`<path class="d thin dash w" d="M 582 316 A 280 280 0 0 1 582 734" pathLength="1"/><path class="d thin dash w" d="M 582 316 A 280 280 0 0 0 582 734" pathLength="1"/><circle class="pt" cx="582" cy="316" r="8"/><circle class="pt" cx="582" cy="734" r="8"/>`},
+  {t:'Une los cortes: esa recta es la mediatriz de AB y el eje de simetría del edificio. Busto central, cartel, puertas… todo lo de un lado se repite en el otro.',s:`<line class="d g fat" x1="582" y1="10" x2="582" y2="740" pathLength="1"/><circle class="d thin w" cx="46" cy="360" r="34" pathLength="1"/><circle class="d thin w" cx="1110" cy="360" r="34" pathLength="1"/><circle class="d thin w" cx="384" cy="60" r="40" pathLength="1"/><circle class="d thin w" cx="780" cy="60" r="40" pathLength="1"/>`}],
+ quiz:{q:'¿Qué trazado nos ha dado el eje de simetría de la fachada?',o:['La bisectriz de un ángulo','La mediatriz del segmento AB','Una paralela a la cornisa'],ok:1},
+ lam:'Dibuja la mitad izquierda de la fachada (puerta, dos ventanas y cornisa), traza el eje y completa la derecha por simetría.',curr:'<b>Saber C</b> mediatriz · <b>Saber B</b> simetría en la composición · <b>Criterio 4.3</b>'},
+
+{id:'thales',name:'División de un segmento',where:'PLAZA · VENTANAS DEL PISO ALTO',ic:'par',color:'#8CC8FF',photo:'img/m_fachada.jpg',pin:{x:40,y:76},fx:48,fy:28,z:1.3,
+ steps:[
+  {t:'Las cinco ventanas del piso alto están a la misma distancia unas de otras. ¿Cómo repartirlas sin medir? Traza el segmento AB de la primera a la última.',s:`<circle class="pt" cx="390" cy="210" r="8"/><circle class="pt" cx="774" cy="210" r="8"/><text class="lb" x="350" y="200">A</text><text class="lb" x="790" y="200">B</text><line class="d y" x1="390" y1="210" x2="774" y2="210" pathLength="1"/>`},
+  {t:'Desde A traza una recta auxiliar inclinada y marca sobre ella 4 partes iguales con el compás (da igual la medida).',s:`<line class="d thin w" x1="390" y1="210" x2="900" y2="592" pathLength="1"/><circle class="pt" cx="510" cy="300" r="7"/><circle class="pt" cx="630" cy="390" r="7"/><circle class="pt" cx="750" cy="480" r="7"/><circle class="pt" cx="870" cy="570" r="7"/>`},
+  {t:'Une la última marca con B.',s:`<line class="d l" x1="870" y1="570" x2="774" y2="210" pathLength="1"/>`},
+  {t:'Traza paralelas a esa recta por las otras marcas: cortan AB en partes exactamente iguales. Es el teorema de Tales, y cada corte cae en una ventana.',s:`<line class="d g" x1="750" y1="480" x2="678" y2="210" pathLength="1"/><line class="d g" x1="630" y1="390" x2="582" y2="210" pathLength="1" style="animation-delay:.3s"/><line class="d g" x1="510" y1="300" x2="486" y2="210" pathLength="1" style="animation-delay:.6s"/><circle class="pt" cx="486" cy="210" r="8"/><circle class="pt" cx="582" cy="210" r="8"/><circle class="pt" cx="678" cy="210" r="8"/>`}],
+ quiz:{q:'Para dividir un segmento en partes iguales sin regla graduada usamos…',o:['Una recta auxiliar y paralelas','Una circunferencia','La bisectriz'],ok:0},
+ lam:'Traza un segmento de 7 cm y divídelo en 5 partes iguales con una recta auxiliar y paralelas, sin medir con la regla.',curr:'<b>Saber C</b> segmentos, paralelismo, división de segmentos · <b>Criterio 4.3</b>'},
+
+{id:'isosceles',name:'Triángulo isósceles',where:'PLAZA · FRONTÓN DE LA VENTANA CENTRAL',ic:'comp',color:'#FFD93B',photo:'img/m_fachada.jpg',pin:{x:60,y:76},fx:48.5,fy:18,z:1.9,
+ steps:[
+  {t:'Sobre la ventana central hay un tejadillo en punta: un frontón. Traza su base AB.',s:`<circle class="pt" cx="528" cy="165" r="6"/><circle class="pt" cx="636" cy="165" r="6"/><text class="lb" x="500" y="195" style="font-size:22px">A</text><text class="lb" x="644" y="195" style="font-size:22px">B</text><line class="d y" x1="528" y1="165" x2="636" y2="165" pathLength="1"/>`},
+  {t:'Traza la mediatriz de AB: el vértice de arriba tiene que estar en ella para que los dos lados midan igual.',s:`<path class="d thin dash w" d="M 582 95 A 80 80 0 0 0 582 235" pathLength="1"/><path class="d thin dash w" d="M 582 95 A 80 80 0 0 1 582 235" pathLength="1"/><line class="d g thin" x1="582" y1="80" x2="582" y2="240" pathLength="1"/>`},
+  {t:'Marca el vértice C sobre la mediatriz, a la altura de la punta del frontón.',s:`<circle class="pt" cx="582" cy="105" r="6"/><text class="lb" x="592" y="100" style="font-size:22px">C</text>`},
+  {t:'Une C con A y con B: triángulo isósceles, dos lados iguales y dos ángulos iguales en la base. La mediatriz es también su eje de simetría.',s:`<path class="d fat" d="M 528 165 L 582 105 L 636 165" pathLength="1" style="animation-duration:1.2s"/>`}],
+ quiz:{q:'Un triángulo isósceles tiene…',o:['Los tres lados distintos','Dos lados iguales','Los tres lados iguales'],ok:1},
+ lam:'Dibuja un triángulo isósceles de base 6 cm y altura 4 cm usando la mediatriz de la base.',curr:'<b>Saber C</b> mediatriz, triángulos · <b>Saber B</b> simetría'},
+
+{id:'bisectriz',name:'Ángulos y bisectriz',where:'FACHADA · ROSETÓN DE LA PUERTA',ic:'bis',color:'#69E094',photo:'img/m_abanico.jpg',pin:{x:85,y:85},fx:58,fy:61,z:1.05,
+ steps:[
+  {t:'Dentro del arco de la puerta hay una rueda de hierro. Marca su centro O y traza la circunferencia por donde pasan las puntas de los radios.',s:`<path class="d thin dash w" d="M 180 652 A 486 405 0 0 1 1152 652" pathLength="1"/><circle class="pt" cx="696" cy="458" r="10"/><text class="lb" x="712" y="505">O</text><circle class="d" cx="696" cy="458" r="200" pathLength="1" style="animation-duration:1.4s"/>`},
+  {t:'Traza dos diámetros perpendiculares: la circunferencia queda en cuatro ángulos rectos de 90°.',s:`<path class="d y" d="${diam(696,458,200,0)}" pathLength="1"/><path class="d y" d="${diam(696,458,200,90)}" pathLength="1"/><path class="d thin w" d="M 696 418 L 736 418 L 736 458" pathLength="1"/>`},
+  {t:'Traza la bisectriz de cada ángulo recto: ocho partes iguales de 45°.',s:`<path class="d l" d="${diam(696,458,200,45)}" pathLength="1"/><path class="d l" d="${diam(696,458,200,135)}" pathLength="1"/><text class="lb" x="740" y="400">45°</text>`},
+  {t:'Vuelve a bisecar y tendrás 16 radios de 22,5°, uno por cada varilla de la rueda. Uniendo los puntos sale un polígono regular de 16 lados.',s:`<path class="d g thin" d="${[22.5,67.5,112.5,157.5].map(a=>diam(696,458,200,a)).join(' ')}" pathLength="1" style="animation-duration:1.5s"/><path class="d thin w" d="${poly(696,458,200,16)}" pathLength="1" style="animation-duration:1.6s"/>`}],
+ quiz:{q:'Para dividir una circunferencia en 8 partes iguales, ¿qué ángulo hay entre dos radios seguidos?',o:['30°','45°','90°'],ok:1},
+ lam:'Dibuja una circunferencia de 5 cm de radio, divídela en 8 partes con diámetros y bisectrices y une los puntos: te saldrá un octógono.',curr:'<b>Saber C</b> ángulos, bisectriz, polígonos regulares inscritos · <b>Criterio 4.3</b>'},
+
+{id:'tresarcos',name:'Tres arcos iguales',where:'ENTRADA · BAJO LA MARQUESINA',ic:'tres',color:'#FFD93B',photo:'img/m_tresarcos.jpg',pin:{x:50,y:86},fx:50,fy:60,z:1.1,
+ steps:[
+  {p:'tl',t:'Las tres puertas de la entrada tienen el mismo arco. Marca la línea de arranque, que es común a las tres.',s:`<line class="d y" x1="200" y1="470" x2="1000" y2="470" pathLength="1"/>`},
+  {p:'tr',t:'Marca los centros O1, O2 y O3 a la misma distancia unos de otros: 240 unidades.',s:`<circle class="pt" cx="360" cy="470" r="9"/><circle class="pt" cx="600" cy="470" r="9"/><circle class="pt" cx="840" cy="470" r="9"/><text class="lb" x="330" y="523">O1</text><text class="lb" x="570" y="523">O2</text><text class="lb" x="810" y="523">O3</text>`},
+  {p:'bl',t:'Con el mismo radio desde cada centro, traza las tres semicircunferencias. Mismo radio: arcos iguales.',s:`<path class="d fat" d="M 264 470 A 96 96 0 0 1 456 470" pathLength="1"/><path class="d fat" d="M 504 470 A 96 96 0 0 1 696 470" pathLength="1" style="animation-delay:.4s"/><path class="d fat" d="M 744 470 A 96 96 0 0 1 936 470" pathLength="1" style="animation-delay:.8s"/>`},
+  {p:'br',t:'Baja las jambas con perpendiculares paralelas entre sí. Los pilares que quedan entre arcos miden lo mismo.',s:`<path class="d w" d="M 264 470 V 740 M 456 470 V 740 M 504 470 V 740 M 696 470 V 740 M 744 470 V 740 M 936 470 V 740" pathLength="1" style="animation-duration:1.5s"/>`}],
+ quiz:{q:'Para que tres arcos sean iguales, ¿qué tienen que compartir?',o:['El mismo centro','El mismo radio','La misma altura de jamba'],ok:1},
+ lam:'Dibuja tres arcos de medio punto iguales, de 2 cm de radio, con los centros separados 5 cm.',curr:'<b>Saber C</b> circunferencia, paralelismo, repetición de módulos · <b>Saber B</b> ritmo'},
+
+{id:'concentricas',name:'Circunferencias concéntricas',where:'VESTÍBULO · SUELO DE MÁRMOL',ic:'conc',color:'#F47B6A',photo:'img/m_damero.jpg',pin:{x:50,y:63},fx:46,fy:54,z:1,
+ steps:[
+  {t:'En el suelo del vestíbulo hay un medallón de mármol. Marca su centro O: todas las circunferencias van a salir de ahí.',s:`<circle class="pt" cx="552" cy="405" r="10"/><text class="lb" x="570" y="445">O</text>`},
+  {t:'Con centro O, traza la circunferencia exterior. En la foto se ve ovalada porque la cámara está inclinada: en el suelo es redonda.',s:`<ellipse class="d y fat" cx="552" cy="405" rx="432" ry="221" pathLength="1" style="animation-duration:1.6s"/>`},
+  {t:'Mismo centro O, radio más corto: la segunda circunferencia. Mismo centro y distinto radio, eso es ser concéntricas.',s:`<ellipse class="d" cx="552" cy="405" rx="370" ry="190" pathLength="1" style="animation-duration:1.5s"/>`},
+  {t:'Una tercera cierra el anillo blanco donde va el monograma TR. Tres radios distintos, un solo centro.',s:`<ellipse class="d g" cx="552" cy="405" rx="300" ry="154" pathLength="1" style="animation-duration:1.4s"/><line class="d thin l" x1="552" y1="405" x2="984" y2="405" pathLength="1"/><text class="lb" x="720" y="390">r</text>`}],
+ quiz:{q:'Dos circunferencias concéntricas tienen…',o:['El mismo radio y distinto centro','El mismo centro y distinto radio','Distinto centro y distinto radio'],ok:1},
+ lam:'Dibuja tres circunferencias concéntricas de 2, 3 y 4 cm de radio y escribe tus iniciales en el círculo central.',curr:'<b>Saber C</b> circunferencia, radio · <b>Saber A</b> patrimonio de la Región de Murcia'},
+
+{id:'tangentes',name:'Arcos y circunferencia tangentes',where:'VESTÍBULO · PUERTA DE LA VIDRIERA',ic:'tang',color:'#B177ED',photo:'img/m_vidriera.jpg',pin:{x:35,y:57},fx:50,fy:35,z:1.1,
+ steps:[
+  {p:'bl',t:'La vidriera de la puerta se dibuja con compás. Primero el arco grande: centro O en la línea de arranque.',s:`<line class="d y" x1="324" y1="352" x2="876" y2="352" pathLength="1"/><circle class="pt" cx="600" cy="352" r="9"/><path class="d fat" d="M 324 352 A 276 276 0 0 1 876 352" pathLength="1" style="animation-duration:1.6s"/>`},
+  {p:'br',t:'Divide la base en dos y traza dos arcos pequeños iguales, uno en cada mitad.',s:`<circle class="pt" cx="444" cy="352" r="8"/><circle class="pt" cx="756" cy="352" r="8"/><path class="d g" d="M 336 352 A 108 108 0 0 1 552 352" pathLength="1"/><path class="d g" d="M 648 352 A 108 108 0 0 1 864 352" pathLength="1" style="animation-delay:.3s"/>`},
+  {p:'tl',t:'En el hueco que queda arriba cabe justo una circunferencia tangente: toca el arco grande y los dos pequeños sin cortarlos.',s:`<circle class="pt" cx="594" cy="180" r="8"/><circle class="d l fat" cx="594" cy="180" r="62" pathLength="1" style="animation-duration:1.4s"/>`},
+  {p:'tr',t:'Baja las jambas con dos perpendiculares y ya tienes la puerta. Todo son arcos del mismo tipo con distintos radios.',s:`<line class="d w" x1="324" y1="352" x2="324" y2="750" pathLength="1"/><line class="d w" x1="876" y1="352" x2="876" y2="750" pathLength="1"/>`}],
+ quiz:{q:'Una circunferencia es tangente a un arco cuando…',o:['Lo corta en dos puntos','Lo toca en un solo punto','No lo toca'],ok:1},
+ lam:'Dibuja un arco de medio punto de 6 cm de radio, dos arcos de 2,5 cm dentro y una circunferencia tangente a los tres.',curr:'<b>Saber C</b> circunferencia, arcos, tangencias sencillas · <b>Criterio 4.3</b>'},
+
+{id:'monograma',name:'Monograma TR',where:'SALA · LATERAL DE UNA BUTACA',ic:'tr',color:'#FF6A3D',photo:'img/m_logo.jpg',pin:{x:37,y:40},fx:50,fy:50,z:1,
+ steps:[
+  {t:'Todo logotipo nace de una retícula. Traza una cuadrícula de módulos iguales y el eje vertical: el monograma va a ser simétrico.',s:`<path class="d thin w" d="${Array.from({length:11},(_,i)=>`M ${360+i*48} 100 V 724`).join(' ')} ${Array.from({length:14},(_,i)=>`M 360 ${100+i*48} H 840`).join(' ')}" pathLength="1" style="animation-duration:1.8s"/><line class="d y dash" x1="600" y1="80" x2="600" y2="740" pathLength="1"/>`},
+  {t:'Circunferencias guía: una grande que encierra el monograma y dos iguales, simétricas respecto al eje, que marcarán las panzas de las erres.',s:`<circle class="d thin w" cx="600" cy="420" r="330" pathLength="1" style="animation-duration:1.6s"/><circle class="pt" cx="520" cy="360" r="7"/><circle class="pt" cx="680" cy="360" r="7"/><circle class="d thin l" cx="520" cy="360" r="80" pathLength="1"/><circle class="d thin l" cx="680" cy="360" r="80" pathLength="1"/>`},
+  {t:'La T: una horizontal arriba y el fuste sobre el eje, perpendiculares. En los extremos, dos remates verticales paralelos al fuste.',s:`<line class="d y fat" x1="372" y1="138" x2="840" y2="138" pathLength="1"/><line class="d y fat" x1="600" y1="138" x2="600" y2="712" pathLength="1"/><line class="d y" x1="402" y1="138" x2="402" y2="225" pathLength="1"/><line class="d y" x1="810" y1="138" x2="810" y2="225" pathLength="1"/>`},
+  {t:'Las dos erres: fustes paralelos al eje y panzas que siguen las circunferencias guía. Una es el reflejo de la otra.',s:`<line class="d g fat" x1="456" y1="225" x2="456" y2="615" pathLength="1"/><line class="d g fat" x1="744" y1="225" x2="744" y2="615" pathLength="1"/><path class="d g fat" d="M 744 312 A 80 80 0 1 0 744 408" pathLength="1" style="animation-duration:1.3s"/><path class="d g fat" d="M 456 312 A 80 80 0 1 1 456 408" pathLength="1" style="animation-duration:1.3s"/>`},
+  {t:'Las piernas: dos rectas oblicuas simétricas que salen de las panzas. Retícula, eje y compás: así se diseña un logotipo.',s:`<line class="d g fat" x1="700" y1="436" x2="840" y2="615" pathLength="1"/><line class="d g fat" x1="500" y1="436" x2="360" y2="615" pathLength="1"/>`}],
+ quiz:{q:'El monograma del Teatro Romea es simétrico respecto a…',o:['Un eje vertical','Un eje horizontal','No tiene simetría'],ok:0},
+ lam:'Dibuja una cuadrícula de 1 cm, traza un eje vertical y construye encima las iniciales de tu nombre con rectas y arcos de compás, simétricas si puedes.',curr:'<b>Saber C</b> paralelismo, perpendicularidad, circunferencia · <b>Saber B</b> simetría · <b>Saber A</b> diseño en el patrimonio'},
+
+{id:'division',name:'División de la circunferencia',where:'VESTÍBULO · LÁMPARA DEL TECHO',ic:'div',color:'#7DB8F2',photo:'img/m_lampara.jpg',pin:{x:71,y:66},fx:46,fy:51,z:1,
+ steps:[
+  {p:'bl',t:'Mira la lámpara desde abajo: todos los brazos nacen del centro O y terminan en una misma circunferencia.',s:`<circle class="pt" cx="552" cy="382" r="10"/><circle class="d thin w" cx="552" cy="382" r="370" pathLength="1" style="animation-duration:1.5s"/>`},
+  {p:'br',t:'Traza dos diámetros perpendiculares: 4 partes de 90°.',s:`<line class="d y" x1="182" y1="382" x2="922" y2="382" pathLength="1"/><line class="d y" x1="552" y1="12" x2="552" y2="752" pathLength="1"/>`},
+  {p:'tl',t:'Con el transportador marca cada 36°: 10 partes iguales. Une cada marca con el centro.',s:`<path class="d l" d="M 552 382 L 904 268 M 552 382 L 770 83 M 552 382 L 334 83 M 552 382 L 200 268 M 552 382 L 200 496 M 552 382 L 334 681 M 552 382 L 770 681 M 552 382 L 904 496" pathLength="1" style="animation-duration:1.6s"/><text class="lb" x="590" y="330">36°</text>`},
+  {p:'tr',t:'Traza la bisectriz de cada ángulo y tendrás 20 radios de 18°: uno por cada brazo de la lámpara.',s:`<path class="d g thin" d="M 552 382 L 920 325 M 552 382 L 852 163 M 552 382 L 661 29 M 552 382 L 443 29 M 552 382 L 252 163 M 552 382 L 184 325 M 552 382 L 184 439 M 552 382 L 252 601 M 552 382 L 443 735 M 552 382 L 661 735 M 552 382 L 852 601 M 552 382 L 920 439" pathLength="1" style="animation-duration:1.8s"/>`}],
+ quiz:{q:'Si una circunferencia se divide en 20 partes iguales, ¿cuánto mide cada ángulo central?',o:['20°','18°','36°'],ok:1},
+ lam:'Dibuja una circunferencia de 6 cm de radio y divídela en 12 partes iguales con el compás (ángulos de 30°). Dibuja un brazo de lámpara en cada radio.',curr:'<b>Saber C</b> ángulos, división de la circunferencia, polígonos regulares · <b>Criterio 4.3</b>'},
+
+{id:'arcos',name:'Arcos concéntricos',where:'SALA · PLANO DE BUTACAS DEL VESTÍBULO',ic:'arcs',color:'#69E094',photo:'img/m_plano.jpg',pin:{x:50,y:30},fx:50,fy:40,z:1,
+ steps:[
+  {p:'tl',t:'La sala tiene forma de herradura. Todas las filas de butacas son arcos con el mismo centro, en el escenario.',s:`<circle class="pt" cx="606" cy="660" r="10"/><text class="lb" x="626" y="710">O</text>`},
+  {p:'tr',t:'Con centro O y radio pequeño, traza el arco del patio de butacas.',s:`<path class="d y fat" d="M 276 660 A 330 330 0 0 1 936 660" pathLength="1" style="animation-duration:1.6s"/>`},
+  {p:'bl',t:'Mismo centro, radios cada vez mayores: platea, anfiteatro y grada. Son arcos concéntricos.',s:`<path class="d" d="M 176 660 A 430 430 0 0 1 1036 660" pathLength="1"/><path class="d g" d="M 106 660 A 500 500 0 0 1 1106 660" pathLength="1" style="animation-delay:.4s"/><path class="d l" d="M 36 660 A 570 570 0 0 1 1176 660" pathLength="1" style="animation-delay:.8s"/>`},
+  {p:'br',t:'Los pasillos son radios: rectas que salen del centro. Así todo el público mira al mismo punto.',s:`<path class="d thin w" d="M 606 660 L 606 15 M 606 660 L 150 200 M 606 660 L 1062 200" pathLength="1"/>`}],
+ quiz:{q:'Las filas de la sala son arcos concéntricos porque…',o:['Tienen el mismo radio','Comparten el mismo centro','Son paralelas a la pared'],ok:1},
+ lam:'Dibuja cuatro arcos concéntricos de 3, 4, 5 y 6 cm de radio y tres radios que los atraviesen, como los pasillos.',curr:'<b>Saber C</b> circunferencia, arcos, radios · <b>Saber A</b> arquitectura teatral'},
+
+{id:'espiral',name:'Espiral',where:'ESCALERA DE CARACOL',ic:'esp',color:'#FFD93B',photo:'img/m_espiral.jpg',pin:{x:84,y:46},fx:32,fy:67,z:1,
+ steps:[
+  {t:'Centro y divisiones. Marca un centro O en el ojo de la escalera y traza cuatro rectas que pasen por él: el plano queda dividido en ocho sectores iguales de 45°.',s:`<circle class="pt" cx="385" cy="504" r="9"/><text class="lb" x="399" y="492">O</text><path class="d b" d="M -515 504 L 1285 504 M -251 1140 L 1021 -132 M 385 1404 L 385 -396 M 1021 1140 L -251 -132" pathLength="1" style="animation-duration:1.4s"/>`},
+  {t:'Circunferencias concéntricas. Con el compás apoyado siempre en O, dibuja circunferencias de radio cada vez mayor, una detrás de otra.',s:`<circle class="d thin w" cx="385" cy="504" r="129" pathLength="1" style="animation-delay:0.00s"/><circle class="d thin w" cx="385" cy="504" r="143" pathLength="1" style="animation-delay:0.12s"/><circle class="d thin w" cx="385" cy="504" r="157" pathLength="1" style="animation-delay:0.24s"/><circle class="d thin w" cx="385" cy="504" r="183" pathLength="1" style="animation-delay:0.36s"/><circle class="d thin w" cx="385" cy="504" r="230" pathLength="1" style="animation-delay:0.48s"/><circle class="d thin w" cx="385" cy="504" r="265" pathLength="1" style="animation-delay:0.60s"/><circle class="d thin w" cx="385" cy="504" r="329" pathLength="1" style="animation-delay:0.72s"/><circle class="d thin w" cx="385" cy="504" r="400" pathLength="1" style="animation-delay:0.84s"/><circle class="d thin w" cx="385" cy="504" r="493" pathLength="1" style="animation-delay:0.96s"/><circle class="d thin w" cx="385" cy="504" r="621" pathLength="1" style="animation-delay:1.08s"/><circle class="d thin w" cx="385" cy="504" r="699" pathLength="1" style="animation-delay:1.20s"/>`},
+  {t:'Obtención de los puntos. Marca dónde corta la primera circunferencia con el primer radio, la segunda con el segundo radio, y así sucesivamente, siguiendo el sentido de giro.',s:`<circle class="pt" cx="385" cy="375" r="8" style="animation-delay:0.00s"/><text class="lb" x="395" y="365" style="font-size:22px;animation-delay:0.30s">1</text><circle class="pt" cx="487" cy="402" r="8" style="animation-delay:0.15s"/><text class="lb" x="497" y="392" style="font-size:22px;animation-delay:0.45s">2</text><circle class="pt" cx="543" cy="504" r="8" style="animation-delay:0.30s"/><text class="lb" x="553" y="494" style="font-size:22px;animation-delay:0.60s">3</text><circle class="pt" cx="515" cy="633" r="8" style="animation-delay:0.45s"/><text class="lb" x="525" y="623" style="font-size:22px;animation-delay:0.75s">4</text><circle class="pt" cx="385" cy="733" r="8" style="animation-delay:0.60s"/><text class="lb" x="395" y="723" style="font-size:22px;animation-delay:0.90s">5</text><circle class="pt" cx="198" cy="691" r="8" style="animation-delay:0.75s"/><text class="lb" x="208" y="681" style="font-size:22px;animation-delay:1.05s">6</text><circle class="pt" cx="56" cy="504" r="8" style="animation-delay:0.90s"/><text class="lb" x="66" y="494" style="font-size:22px;animation-delay:1.20s">7</text><circle class="pt" cx="102" cy="221" r="8" style="animation-delay:1.05s"/><text class="lb" x="112" y="211" style="font-size:22px;animation-delay:1.35s">8</text><circle class="pt" cx="385" cy="11" r="8" style="animation-delay:1.20s"/><text class="lb" x="395" y="1" style="font-size:22px;animation-delay:1.50s">9</text><circle class="pt" cx="824" cy="65" r="8" style="animation-delay:1.35s"/><text class="lb" x="834" y="55" style="font-size:22px;animation-delay:1.65s">10</text><circle class="pt" cx="1084" cy="504" r="8" style="animation-delay:1.50s"/><text class="lb" x="1094" y="494" style="font-size:22px;animation-delay:1.80s">11</text>`},
+  {t:'Trazado de la espiral. Une todos los puntos, uno tras otro, con una curva continua y suave. Es el trazado rojo sobre la barandilla.',s:`<path class="d fat" d="M 385 375 L 397 374 L 408 374 L 420 375 L 432 377 L 443 380 L 455 384 L 466 389 L 476 395 L 487 402 L 487 402 L 496 411 L 505 420 L 513 430 L 521 441 L 527 452 L 533 464 L 537 477 L 541 490 L 543 504 L 543 504 L 545 518 L 546 532 L 545 547 L 544 561 L 541 576 L 536 591 L 530 605 L 523 620 L 515 633 L 515 633 L 506 648 L 496 662 L 484 675 L 471 687 L 456 699 L 440 710 L 423 719 L 405 727 L 385 733 L 385 733 L 365 736 L 344 737 L 323 737 L 302 734 L 280 729 L 259 723 L 238 714 L 218 704 L 198 691 L 198 691 L 177 678 L 157 663 L 139 646 L 121 627 L 104 606 L 90 583 L 77 558 L 65 532 L 56 504 L 56 504 L 50 475 L 47 444 L 46 413 L 48 381 L 53 349 L 61 316 L 71 284 L 85 252 L 102 221 L 102 221 L 122 190 L 145 160 L 171 132 L 200 106 L 232 82 L 266 60 L 304 40 L 343 24 L 385 11 L 385 11 L 429 -0 L 475 -7 L 523 -10 L 572 -9 L 622 -4 L 673 6 L 724 21 L 774 40 L 824 65 L 824 65 L 867 100 L 907 138 L 945 181 L 978 227 L 1008 277 L 1034 330 L 1056 386 L 1072 444 L 1084 504" pathLength="1" style="stroke:#ff3b3b;animation-duration:3s"/>`}],
+ quiz:{q:'¿Qué hace la espiral cada vez que pasa de un radio al siguiente?',o:['Vuelve a la misma circunferencia','Salta a la circunferencia siguiente, más grande','Se acerca al centro'],ok:1},
+ lam:'Traza 8 radios a 45° y 9 circunferencias concéntricas cada 0,5 cm más grandes. Marca un punto por radio, uno en cada circunferencia, y únelos con una curva suave: espiral.',curr:'<b>Saber C</b> circunferencia, ángulos, bisectriz, curvas · ampliación vista en clase'},
+
+{id:'circunf',name:'Circunferencia: centro y radio',where:'FACHADA · MEDALLÓN DEL MAESTRO FERNÁNDEZ CABALLERO',ic:'conc',color:'#7DB8F2',photo:'img/m_medallon.jpg',pin:{x:5,y:78},fx:50,fy:46,z:1,
+ steps:[
+  {t:'Este medallón de mármol es una circunferencia perfecta. Toda circunferencia empieza por un punto: el centro O.',s:`<circle class="pt" cx="606" cy="350" r="9"/><text class="lb" x="624" y="345">O</text>`},
+  {t:'Abre el compás hasta el borde: esa distancia es el radio r. Gira y tienes la circunferencia.',s:`<line class="d y" x1="606" y1="350" x2="811" y2="350" pathLength="1"/><text class="lb" x="690" y="335">r</text><circle class="d fat" cx="606" cy="350" r="205" pathLength="1" style="animation-duration:1.8s"/>`},
+  {t:'Un diámetro pasa por el centro y mide dos radios. Es la cuerda más larga posible.',s:`<line class="d l" x1="401" y1="350" x2="811" y2="350" pathLength="1"/><line class="d l" x1="606" y1="145" x2="606" y2="555" pathLength="1"/>`},
+  {t:'La corona de laurel sigue un arco de la misma circunferencia: un trozo de ella entre dos puntos. Centro, radio, diámetro y arco: los nombres que vas a usar siempre.',s:`<path class="d g fat" d="M 450 490 A 205 205 0 0 0 762 490" pathLength="1"/><text class="lb" x="560" y="610">arco</text>`}],
+ quiz:{q:'El diámetro de una circunferencia mide…',o:['Lo mismo que el radio','El doble del radio','La mitad del radio'],ok:1},
+ lam:'Dibuja una circunferencia de 4 cm de radio, marca el centro, un radio, un diámetro y una cuerda, y escribe su nombre al lado.',curr:'<b>Saber C</b> circunferencia: centro, radio, diámetro, arco · <b>Saber A</b> patrimonio'},
+
+{id:'estrella',name:'Estrella de ocho puntas',where:'FACHADA · FLOR DE HIERRO DE LA REJA',ic:'div',color:'#F47B6A',photo:'img/m_flor.jpg',pin:{x:95,y:78},fx:50,fy:50,z:1,
+ steps:[
+  {t:'Esta flor de hierro es una estrella. Traza la circunferencia que pasa por las puntas y dos diámetros perpendiculares: cuatro puntas.',s:`<circle class="pt" cx="606" cy="375" r="8"/><circle class="d thin w" cx="606" cy="375" r="400" pathLength="1" style="animation-duration:1.4s"/><path class="d y" d="${diam(606,375,400,0)} ${diam(606,375,400,90)}" pathLength="1"/>`},
+  {t:'Traza las bisectrices: ocho puntos en la circunferencia. Y una circunferencia pequeña para los entrantes de la estrella.',s:`<path class="d l thin" d="${diam(606,375,400,45)} ${diam(606,375,400,135)}" pathLength="1"/><circle class="d thin w" cx="606" cy="375" r="125" pathLength="1"/>`},
+  {t:'Primera estrella de cuatro puntas: une cada punta con los dos entrantes vecinos, los puntos de la circunferencia pequeña sobre las bisectrices.',s:`<path class="d fat" d="M 1006 375 L 694 287 L 606 -25 L 518 287 L 206 375 L 518 463 L 606 775 L 694 463 Z" pathLength="1" style="animation-duration:1.8s"/>`},
+  {t:'Segunda estrella igual pero girada 45°: las hojas de detrás. Dos estrellas de cuatro puntas hacen una de ocho. Remata con el botón central.',s:`<path class="d g fat" d="M 889 92 L 606 250 L 323 92 L 481 375 L 323 658 L 606 500 L 889 658 L 731 375 Z" pathLength="1" style="animation-duration:1.8s"/><circle class="d y" cx="606" cy="375" r="60" pathLength="1"/>`}],
+ quiz:{q:'Una estrella de ocho puntas se construye con…',o:['Ocho triángulos sueltos','Dos estrellas de cuatro puntas giradas 45°','Un octógono sin más'],ok:1},
+ lam:'Dibuja una circunferencia de 5 cm de radio y otra de 1,5 cm, divídelas en 8 partes y construye una estrella de ocho puntas.',curr:'<b>Saber C</b> división de la circunferencia, polígonos estrellados · <b>Saber B</b> simetría radial'},
+
+{id:'fresco',name:'Composición del fresco',where:'SALA · TECHO SOBRE EL ESCENARIO',ic:'comp',color:'#F47B6A',photo:'img/m_fresco.jpg',pin:{x:50,y:18},fx:50,fy:45,z:1,
+ steps:[
+  {p:'bl',t:'La pintura del techo está dentro de un arco. Primero el marco: dos verticales y un arco rebajado que las une.',s:`<line class="d w" x1="204" y1="730" x2="204" y2="412" pathLength="1"/><line class="d w" x1="1008" y1="730" x2="1008" y2="412" pathLength="1"/><path class="d y fat" d="M 204 412 A 402 300 0 0 1 1008 412" pathLength="1" style="animation-duration:1.6s"/>`},
+  {p:'br',t:'El eje vertical parte la escena en dos mitades. La figura principal, la que lleva la antorcha, está casi sobre él.',s:`<line class="d g" x1="606" y1="112" x2="606" y2="730" pathLength="1"/>`},
+  {p:'tl',t:'Las diagonales del marco se cruzan en el centro. Fíjate: los grupos de figuras se reparten a lo largo de ellas.',s:`<line class="d l thin" x1="204" y1="730" x2="1008" y2="112" pathLength="1"/><line class="d l thin" x1="204" y1="112" x2="1008" y2="730" pathLength="1"/><circle class="pt" cx="606" cy="421" r="9"/>`},
+  {p:'tr',t:'Nuestra lectura: un triángulo con el vértice en el ángel de arriba y la base en los grupos de abajo. Es un esquema que usamos para leer la obra, no una receta del pintor.',s:`<path class="d fat" d="M 552 150 L 300 700 L 900 700 Z" pathLength="1" style="animation-duration:1.8s"/>`}],
+ quiz:{q:'¿Qué trazado hemos usado para encontrar el centro de la composición?',o:['Las diagonales del marco','Una circunferencia','La bisectriz'],ok:0},
+ lam:'Calca el contorno del marco del fresco, traza el eje y las diagonales, y sitúa con círculos los grupos de figuras que veas.',curr:'<b>Saber B</b> composición, equilibrio, simetría · <b>Saber A</b> patrimonio artístico'}
+];
+const XP_STEP=10,XP_FIN=20,XP_QUIZ=40,XP_LAM=30;
+
+/* ---------- Sonido ---------- */
+let AC=null;
+function tone(seq,type='sine',vol=.18){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const SND={tick:()=>S.snd&&tone([[880,.08]],'triangle',.08),ok:()=>S.snd&&tone([[523,.12],[659,.12],[784,.22]]),badge:()=>S.snd&&tone([[523,.1],[659,.1],[784,.1],[1047,.3]],'triangle',.2),ko:()=>S.snd&&tone([[200,.18]],'sawtooth',.06),pop:()=>S.snd&&tone([[660,.06],[990,.1]],'triangle',.08),cam:()=>S.snd&&tone([[1200,.05],[900,.08]],'square',.04),win:()=>S.snd&&tone([[392,.12],[523,.12],[659,.12],[784,.12],[1047,.4]],'triangle',.2),jingle:()=>S.snd&&tone([[523,.11],[659,.11],[784,.11],[659,.09],[784,.11],[1047,.34]],'triangle',.16)};
+
+/* ---------- Estado ---------- */
+let S={xp:0,done:{},lams:{},nick:'',av:0,id:'',snd:true,role:null,prize:0,seenHelp:0};
+try{const s=localStorage.getItem('cg-romea-v3');if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const LAMS={};
+function save(){try{localStorage.setItem('cg-romea-v3',JSON.stringify(S))}catch(e){}}
+function addXP(n){S.xp+=n;save();renderXP();toast('+'+n+' XP')}
+function lvlName(){const lv=Math.floor(S.xp/200)+1;return [lv,['APRENDIZ','EXPLORADOR/A','DETECTIVE','MAESTRO/A DEL COMPÁS'][Math.min(lv-1,3)]]}
+function renderXP(){const [lv,nm]=lvlName();document.getElementById('xpTxt').textContent=S.xp;document.getElementById('lvlTxt').textContent='NIVEL '+lv+' · '+nm+'  ·  '+nDone()+'/'+M.length+' figuras';document.getElementById('xpBar').style.width=(S.xp%200)/2+'%';const p=document.getElementById('pav');p.style.setProperty('--c',AV[S.av].c);p.innerHTML=AV[S.av].s}
+let tT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),1600)}
+const nDone=()=>M.filter(m=>S.done[m.id]).length;
+
+/* ---------- Splash / login ---------- */
+function splash(){const w=(id,txt)=>document.getElementById(id).innerHTML=[...txt].map((c,i)=>`<span style="animation-delay:${.15+i*.045}s">${c===' '?'&nbsp;':c}</span>`).join('');w('w1','Cazadores');w('w2','Geométricos');
+  setTimeout(()=>{document.getElementById('splash').insertAdjacentHTML('beforeend','<button class="tap" onclick="startApp()">Toca para empezar</button>')},1500)}
+function startApp(){SND.jingle();document.getElementById('splash').classList.add('off');if(S.role==='al'&&S.nick)enterAl();else if(S.role==='pr')enterPr();else go('login')}
+let role='al';
+function setRole(r){role=r;document.getElementById('rAl').classList.toggle('on',r==='al');document.getElementById('rPr').classList.toggle('on',r==='pr');document.getElementById('fAl').style.display=r==='al'?'':'none';document.getElementById('fPr').style.display=r==='pr'?'':'none';SND.tick()}
+function renderAvs(){document.getElementById('avs').innerHTML=AV.map((a,i)=>`<button class="${i===S.av?'on':''}" style="--c:${a.c}" onclick="S.av=${i};renderAvs();SND.tick()">${a.s}</button>`).join('')}
+function genId(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='CG-';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function loginAl(){S.nick=document.getElementById('nick').value.trim()||'Detective';S.role='al';if(!S.id)S.id=genId();save();SND.ok();enterAl()}
+function loginPr(){S.role='pr';save();SND.ok();enterPr()}
+function logout(){S.role=null;save();document.getElementById('top').classList.add('hide');document.getElementById('nav').classList.add('hide');go('login',true)}
+function enterAl(){document.getElementById('top').classList.remove('hide');document.getElementById('nav').classList.remove('hide');document.getElementById('homeNick').textContent=S.nick||'detective';renderXP();
+  const h=(location.hash||'').slice(1);if(['map','bag'].includes(h))go(h);else if(M.some(m=>m.id===h))openMission(h);else{go('home');setTimeout(()=>{if(!S.seenHelp){openSheet('help');S.seenHelp=1;save()}},700)}}
+function enterPr(){document.getElementById('top').classList.add('hide');document.getElementById('nav').classList.add('hide');profTab(0,document.querySelector('.ptabs button'));go('prof')}
+
+/* ---------- Navegación + historial ---------- */
+const NAVI={home:0,map:1,bag:2};let curScreen='';
+function go(id,backward,fromPop){try{goInner(id,backward,fromPop)}catch(e){console.error(e);document.getElementById('tele').classList.remove('on')}}
+function goInner(id,backward,fromPop){if(id===curScreen&&!fromPop)return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on','back'));const el=document.getElementById('s-'+id);el.classList.add('on');if(backward)el.classList.add('back');el.scrollTop=0;curScreen=id;
+  const k=id==='mission'?'map':id;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.id==='n-'+k));
+  if(k in NAVI)document.getElementById('gl').style.transform=`translateX(${NAVI[k]*100}%)`;
+  if(id==='home')renderHome();if(id==='map')renderMap();if(id==='bag')renderBag();
+  if(!fromPop){try{history.pushState({s:id,m:id==='mission'&&cur?cur.id:null},'','#'+(id==='mission'&&cur?cur.id:id))}catch(e){}}}
+window.addEventListener('popstate',e=>{const st=e.state;if(!st){go('home',true,true);return}if(st.s==='mission'&&st.m){openMission(st.m,true)}else go(st.s,true,true)});
+function back(){if(history.state&&history.length>1)history.back();else go('map',true)}
+let RVO=null;
+function renderHome(){document.getElementById('chipN').textContent=M.length+' figuras';
+  const sc=document.getElementById('s-home');const els=[...sc.querySelectorAll('.rv')];els.forEach((e,i)=>{e.classList.remove('in');e.style.transitionDelay=(i*.08)+'s'});
+  if(RVO)RVO.disconnect();RVO=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');RVO.unobserve(x.target)}}),{root:sc,threshold:.15});
+  setTimeout(()=>els.forEach(e=>RVO.observe(e)),80)}
+function openNext(){const m=M.find(m=>!S.done[m.id]);m?openMission(m.id):go('bag')}
+
+/* ---------- Mapa ilustrado ---------- */
+const PLAN=`<svg viewBox="0 0 900 1180" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="dam" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#2B1A12" opacity=".12"/><rect x="12" y="12" width="12" height="12" fill="#2B1A12" opacity=".12"/></pattern></defs>
+<rect width="900" height="1180" fill="#F6EFE4"/>
+<!-- escenario y foso -->
+<rect x="250" y="40" width="400" height="150" rx="14" fill="#2B1A12"/><text x="450" y="125" font-family="Fredoka" font-size="26" fill="#FFD93B" text-anchor="middle">ESCENARIO</text>
+<rect x="250" y="190" width="400" height="26" fill="#FF6A3D"/>
+<!-- sala herradura -->
+<path d="M120 300 A330 330 0 0 1 780 300 L780 560 L120 560 Z" fill="#F47B6A" opacity=".25"/>
+<path d="M180 320 A270 270 0 0 1 720 320 L720 560 L180 560 Z" fill="none" stroke="#F47B6A" stroke-width="5"/>
+<path d="M240 340 A210 210 0 0 1 660 340 L660 560 L240 560 Z" fill="none" stroke="#F47B6A" stroke-width="5"/>
+<path d="M300 360 A150 150 0 0 1 600 360 L600 560 L300 560 Z" fill="#FFD6C8" stroke="#F47B6A" stroke-width="5"/>
+<g fill="#F47B6A"><rect x="330" y="400" width="240" height="8" rx="4"/><rect x="330" y="430" width="240" height="8" rx="4"/><rect x="330" y="460" width="240" height="8" rx="4"/><rect x="330" y="490" width="240" height="8" rx="4"/><rect x="330" y="520" width="240" height="8" rx="4"/></g>
+<text x="450" y="300" font-family="Fredoka" font-size="20" fill="#B4311C" text-anchor="middle">SALA</text>
+<!-- escaleras -->
+<circle cx="760" cy="540" r="48" fill="#FFF" stroke="#FFD93B" stroke-width="6"/><path d="M760 540 m0 -6 a6 6 0 0 1 6 6 a12 12 0 0 1 -24 0 a18 18 0 0 1 36 0 a24 24 0 0 1 -48 0 a30 30 0 0 1 60 0" fill="none" stroke="#2B1A12" stroke-width="3"/>
+<circle cx="140" cy="540" r="48" fill="#FFF" stroke="#FFD93B" stroke-width="6"/><path d="M140 540 m0 -6 a6 6 0 0 1 6 6 a12 12 0 0 1 -24 0 a18 18 0 0 1 36 0 a24 24 0 0 1 -48 0 a30 30 0 0 1 60 0" fill="none" stroke="#2B1A12" stroke-width="3"/>
+<text x="760" y="610" font-family="Nunito" font-weight="900" font-size="13" fill="#8A7568" text-anchor="middle">ESCALERA</text><text x="140" y="610" font-family="Nunito" font-weight="900" font-size="13" fill="#8A7568" text-anchor="middle">ESCALERA</text>
+<!-- vestíbulo -->
+<rect x="200" y="640" width="500" height="200" rx="18" fill="#fff" stroke="#B177ED" stroke-width="5"/><rect x="200" y="640" width="500" height="200" rx="18" fill="url(#dam)"/>
+<circle cx="450" cy="740" r="46" fill="#fff" stroke="#2B1A12" stroke-width="5"/><circle cx="450" cy="740" r="32" fill="none" stroke="#2B1A12" stroke-width="4"/><text x="450" y="748" font-family="Fredoka" font-size="22" fill="#2B1A12" text-anchor="middle">TR</text>
+<text x="450" y="675" font-family="Fredoka" font-size="20" fill="#7a4fb3" text-anchor="middle">VESTÍBULO</text>
+<circle cx="640" cy="780" r="22" fill="#FFD93B" stroke="#2B1A12" stroke-width="3"/><g stroke="#2B1A12" stroke-width="2"><line x1="640" y1="758" x2="640" y2="802"/><line x1="618" y1="780" x2="662" y2="780"/><line x1="624" y1="764" x2="656" y2="796"/><line x1="656" y1="764" x2="624" y2="796"/></g>
+<!-- fachada -->
+<rect x="80" y="860" width="740" height="150" rx="10" fill="#FFCBA6" stroke="#FF8A5B" stroke-width="5"/>
+<rect x="300" y="845" width="300" height="165" fill="#FFB98A"/>
+<path d="M330 845 a24 24 0 0 1 48 0z M426 840 a24 24 0 0 1 48 0z M522 845 a24 24 0 0 1 48 0z" fill="#fff" stroke="#FF8A5B" stroke-width="3"/>
+<rect x="340" y="880" width="220" height="30" rx="5" fill="#fff"/><text x="450" y="902" font-family="Fredoka" font-size="16" fill="#B4311C" text-anchor="middle">TEATRO DE ROMEA</text>
+<g fill="#fff" stroke="#FF8A5B" stroke-width="3"><path d="M120 1000v-50a20 20 0 0 1 40 0v50z"/><path d="M200 1000v-50a20 20 0 0 1 40 0v50z"/><path d="M660 1000v-50a20 20 0 0 1 40 0v50z"/><path d="M740 1000v-50a20 20 0 0 1 40 0v50z"/></g>
+<g fill="#2B1A12"><path d="M370 1010v-60a25 25 0 0 1 50 0v60z"/><path d="M425 1010v-60a25 25 0 0 1 50 0v60z"/><path d="M480 1010v-60a25 25 0 0 1 50 0v60z"/></g>
+<rect x="340" y="935" width="220" height="10" rx="4" fill="#fff" stroke="#FF8A5B" stroke-width="2"/>
+<!-- plaza -->
+<rect x="0" y="1010" width="900" height="170" fill="#E9DFD3"/><line x1="450" y1="1010" x2="450" y2="1180" stroke="#FF6A3D" stroke-width="4" stroke-dasharray="10 10"/>
+<g fill="#69E094"><circle cx="160" cy="1090" r="30"/><circle cx="740" cy="1090" r="30"/><circle cx="60" cy="1140" r="26"/><circle cx="840" cy="1140" r="26"/></g>
+<text x="450" y="1150" font-family="Fredoka" font-size="18" fill="#8A7568" text-anchor="middle">PLAZA DE JULIÁN ROMEA</text>
+<text x="450" y="1035" font-family="Nunito" font-weight="900" font-size="12" fill="#FF6A3D" text-anchor="middle">▲ ENTRADA</text>
+</svg>`;
+let ZS=1;
+function setZoom(z){ZS=Math.max(.44,Math.min(1.3,z));document.getElementById('plan').style.setProperty('--s',ZS)}
+function zoomMap(d){SND.tick();const w=document.getElementById('mapwrap');const cx=(w.scrollLeft+w.clientWidth/2)/ZS,cy=(w.scrollTop+w.clientHeight/2)/ZS;setZoom(ZS+d);w.scrollLeft=cx*ZS-w.clientWidth/2;w.scrollTop=cy*ZS-w.clientHeight/2}
+function fitMap(){SND.tick();const w=document.getElementById('mapwrap');setZoom(Math.min((w.clientWidth-8)/900,(w.clientHeight-170)/1180));w.scrollTop=0;w.scrollLeft=0}
+function renderMap(){const p=document.getElementById('plan');p.innerHTML=PLAN+M.map((m,i)=>`<button class="pin ${S.done[m.id]?'done':''}" style="left:${m.pin.x}%;top:${m.pin.y}%" onclick="openMission('${m.id}')" title="${m.name}"><div class="b">${IC[m.ic]}</div><i class="n">${S.done[m.id]?'✔':i+1}</i></button>`).join('');
+  renderXP();
+  const w=document.getElementById('mapwrap');if(!w.dataset.c){w.dataset.c=1;setZoom(1);requestAnimationFrame(()=>{w.scrollTop=w.scrollHeight;w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})}
+  if(nDone()===M.length&&!S.prize)setTimeout(showWin,600)}
+(function pinch(){const w=document.getElementById('mapwrap');let d0=0,z0=1;w.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);z0=ZS}},{passive:true});
+  w.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(z0*d/d0)}},{passive:false});
+  w.addEventListener('touchend',()=>{d0=0});w.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(ZS-e.deltaY*.002)}},{passive:false})})();
+(function drag(){const w=document.getElementById('mapwrap');let d=false,sx,sy,sl,st;w.addEventListener('mousedown',e=>{d=true;sx=e.pageX;sy=e.pageY;sl=w.scrollLeft;st=w.scrollTop});window.addEventListener('mouseup',()=>d=false);w.addEventListener('mousemove',e=>{if(!d)return;w.scrollLeft=sl-(e.pageX-sx);w.scrollTop=st-(e.pageY-sy)})})();
+function showWin(){SND.win();const b=document.getElementById('winBox');b.innerHTML=`<div class="cup">🏆</div><h2>¡Enhorabuena!</h2><p>Has encontrado las ${M.length} figuras del Teatro Romea. Eres Cazador/a Geométrico/a.</p><button class="cta" style="width:100%" onclick="claim()">🎁 Recoger tu premio</button>`;
+  const w=document.getElementById('win');w.classList.add('on');for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${['#FF6A3D','#B177ED','#7DB8F2','#69E094','#FFD93B'][i%5]};animation-delay:${Math.random()*2}s;animation-duration:${2.5+Math.random()*2}s`;w.appendChild(c)}}
+function claim(){S.prize=1;save();SND.badge();document.getElementById('winBox').innerHTML=`<div class="cup">🎓</div><h2>+1 punto<br>en esta actividad</h2><p>Enséñale esta pantalla a tu profe. Tu número: <b>${S.id}</b>. El premio queda guardado en tu mochila.</p><button class="cta dark" style="width:100%" onclick="document.getElementById('win').classList.remove('on');go('bag')">Ir a la mochila</button>`}
+
+/* ---------- Misión ---------- */
+let cur=null,si=0,phase='closed';
+function openMission(id,fromPop){cur=M.find(m=>m.id===id);si=0;phase='closed';SND.pop();
+  document.getElementById('mTitle').textContent=cur.name;document.getElementById('mWhere').textContent=cur.where;document.getElementById('mCurr').innerHTML='Currículo 1.º ESO · '+cur.curr;
+  document.getElementById('below').classList.remove('on');document.getElementById('upPrev').innerHTML='';
+  const q=new URLSearchParams(location.search);if(q.has('phase')){phase=q.get('phase');si=q.get('si')==='last'?cur.steps.length-1:+(q.get('si')||0)}
+  renderCam();go('mission',false,fromPop)}
+function hud(extra=''){return `<div class="hud"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="rec"><i></i>REC · ${cur.where.split('·')[0].trim()}</div>${extra}</div>`}
+function renderCam(){const c=document.getElementById('cam'),P=document.getElementById('panel');c.className='cam ph-'+phase;c.style.setProperty('--fx',cur.fx+'%');c.style.setProperty('--fy',cur.fy+'%');c.style.setProperty('--z',cur.z);
+  const base=`<div class="mv"><img src="${cur.photo}" alt=""><svg class="lay" viewBox="0 0 1200 750" preserveAspectRatio="none" id="svg"></svg></div>`;
+  if(phase==='closed'){c.innerHTML=`${base}<div class="closed" style="--c:${cur.color}"><div class="ico">${IC[cur.ic]}</div><small>BUSCA ESTA FIGURA</small><button class="glass" onclick="openCam()">📷 Abrir cámara</button></div>`;
+    P.innerHTML=`<div class="n">DÓNDE ESTÁ</div><p>📍 ${cur.where.charAt(0)+cur.where.slice(1).toLowerCase()}. Acércate y abre la cámara para buscar la figura.</p>`;return}
+  if(phase==='search'){c.innerHTML=base+hud(`<div class="pulse"></div>`);P.innerHTML=`<div class="n">MODO DETECTIVE</div><p>Mueve la cámara despacio y busca: <u>${cur.name.toLowerCase()}</u>. Cuando la tengas encuadrada, avisa.</p><div class="ctr"><button class="rb main" onclick="startSteps()">¡La he encontrado! ▶</button></div>`;return}
+  if(phase==='steps'){const st=cur.steps[si],last=si===cur.steps.length-1;
+    c.innerHTML=base+hud(`<div class="prog glass">${cur.steps.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('')}</div>`);
+    document.getElementById('svg').innerHTML=cur.steps.slice(0,si+1).map((s,i)=>i<si?`<g class="prev">${s.s}</g>`:s.s).join('');
+    P.innerHTML=`<div class="n">PASO ${si+1} DE ${cur.steps.length}</div><p>${st.t}</p><div class="dots">${cur.steps.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('')}</div><div class="ctr"><button class="rb" onclick="step(0)" title="Empezar de nuevo">↺</button><button class="rb" onclick="step(-1)" ${si===0?'disabled':''}>◀</button><button class="rb main" onclick="step(1)">${last?'Terminar ✓':'Siguiente ▶'}</button></div>`;return}
+  if(phase==='found'){c.innerHTML=base+hud(`<div class="okb">✔ Figura encontrada</div>`);document.getElementById('svg').innerHTML=`<g class="prev" style="opacity:1">${cur.steps.map(s=>s.s).join('')}</g>`;
+    P.innerHTML=`<div class="foundp"><div class="ck">✔</div><div><h3>¡Enhorabuena! Has encontrado la figura</h3><small>${cur.name} · dibujo guardado en tu mochila. Baja para la pregunta ↓</small></div></div>`}}
+function openCam(){SND.cam();phase='search';const cl=document.querySelector('.closed');if(cl)cl.classList.add('off');setTimeout(renderCam,500)}
+function startSteps(){SND.tick();phase='steps';si=0;renderCam()}
+function step(d){if(d===0){si=0;SND.tick();renderCam();return}if(d<0){if(si>0){si--;SND.tick();renderCam()}return}
+  if(si<cur.steps.length-1){si++;SND.tick();if(!S.done[cur.id])addXP(XP_STEP);renderCam()}else finish()}
+function finish(){phase='found';SND.ok();renderCam();const first=!S.done[cur.id];if(first){S.done[cur.id]=1;save();addXP(XP_FIN);setTimeout(()=>{SND.badge();toast('✏️ Figura guardada: '+cur.name)},900)}
+  setTimeout(()=>{const b=document.getElementById('below');document.getElementById('qTxt').textContent=cur.quiz.q;document.getElementById('qOpts').innerHTML=cur.quiz.o.map((o,i)=>`<button class="opt" onclick="answer(${i},this)">${String.fromCharCode(65+i)}. ${o}</button>`).join('');document.getElementById('upTxt').textContent=cur.lam;b.classList.add('on')},1200)}
+function answer(i,el){const ok=i===cur.quiz.ok;el.classList.add(ok?'ok':'ko');if(ok){SND.ok();document.querySelectorAll('.opt').forEach(b=>b.onclick=null);if(!S.lams['q_'+cur.id]){S.lams['q_'+cur.id]=1;save();addXP(XP_QUIZ)}}else{SND.ko();toast('Casi… vuelve a mirar los pasos')}}
+function upload(inp){const f=inp.files&&inp.files[0];if(!f)return;const url=URL.createObjectURL(f);LAMS[cur.id]=url;document.getElementById('upPrev').innerHTML=`<img src="${url}" alt="Mi lámina"><p style="margin-top:8px;color:var(--ink)">¡Lámina enviada a tu profe! 🎉</p>`;if(!S.lams[cur.id]){S.lams[cur.id]=1;save();SND.badge();addXP(XP_LAM)}}
+function teleport(){SND.pop();const t=document.getElementById('tele');t.classList.add('on');setTimeout(()=>{go('map',true)},450);setTimeout(()=>t.classList.remove('on'),650);setTimeout(()=>t.classList.remove('on'),1500)}
+
+/* ---------- Mochila ---------- */
+let bagT=0;
+function bagTab(i,el){bagT=i;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');SND.tick();renderBag()}
+function paper(m){return `<svg viewBox="0 0 1200 750" class="paper">${m.steps.map(s=>s.s).join('')}</svg>`}
+function renderBag(){document.getElementById('prizeBox').innerHTML=S.prize?`<div class="prize"><span style="font-size:36px">🎓</span><div><b>+1 punto en esta actividad</b><small>Premio por completar el mapa · ${S.id}</small></div></div>`:'';
+  const done=M.filter(m=>S.done[m.id]);let h='';
+  if(bagT===0)h=done.length?done.map(m=>`<button class="fig" onclick="openMission('${m.id}')" style="text-align:left"><div class="pp">${paper(m)}</div><b>${m.name}</b><small>Toca para ver cómo se hace ↗</small></button>`).join(''):`<div class="empty">Aquí se guardan los dibujos de las figuras que vayas encontrando.</div>`;
+  if(bagT===1)h=done.length?done.map(m=>`<div class="fig"><div class="pp"><img src="${m.photo}" alt=""></div><b>${m.name}</b><small>📍 ${m.where}</small></div>`).join(''):`<div class="empty">Las fotos de lo que escanees con la cámara aparecerán aquí.</div>`;
+  if(bagT===2){const ls=Object.entries(LAMS);h=ls.length?ls.map(([k,u])=>{const m=M.find(x=>x.id===k);return `<div class="fig"><div class="pp"><img src="${u}" alt="" style="object-fit:cover"></div><b>${m.name}</b><small>Lámina a mano · +30 XP</small></div>`}).join(''):`<div class="empty">Sube las fotos de tus láminas hechas a mano desde cada figura. Cada una vale 30 XP.</div>`}
+  document.getElementById('bagGrid').innerHTML=h}
+
+/* ---------- Hojas ---------- */
+function openSheet(k){const sh=document.getElementById('sheet');const [lv,nm]=lvlName();
+  if(k==='help')sh.innerHTML=`<h3>Cómo se juega</h3><ol><li>Abre el mapa del teatro y muévete con el dedo. Cada marcador es una figura geométrica escondida.</li><li>Ve hasta ese sitio, abre la cámara y busca la figura.</li><li>Sigue la construcción paso a paso: cada paso es un trazado que luego harás en tu lámina.</li><li>Al terminar, responde la pregunta y sube la foto de tu lámina hecha a mano.</li><li>Cuando encuentres todas las figuras, recoge tu premio.</li></ol><div class="row2"><button class="p" onclick="closeSheet()">¡Entendido!</button></div>`;
+  if(k==='profile')sh.innerHTML=`<div class="prof"><div class="pav" style="--c:${AV[S.av].c}">${AV[S.av].s}</div><div><b>${S.nick}</b><span style="font-size:13px;color:var(--mut);font-weight:800">1.º ESO A · Nivel ${lv} · ${nm}</span><br><code>${S.id}</code> <small style="color:var(--mut);font-weight:800">tu número secreto</small></div></div>
+   <div class="grid2"><div><small>PUNTOS</small><b>${S.xp} XP</b></div><div><small>FIGURAS</small><b>${nDone()} / ${M.length}</b></div><div><small>LÁMINAS SUBIDAS</small><b>${Object.keys(LAMS).length}</b></div><div><small>SONIDO</small><b>${S.snd?'Activado':'Silencio'}</b></div></div>
+   <div class="row2"><button onclick="S.snd=!S.snd;save();SND.tick();openSheet('profile')">${S.snd?'🔇 Silenciar':'🔊 Activar sonido'}</button><button onclick="logout();closeSheet()">Salir</button></div>`;
+  if(k==='share')sh.innerHTML=`<h3>Comparte tu logro</h3><p>Enséñaselo a tus compañeros o cópialo para mandarlo.</p><div class="scard"><small>CAZADORES GEOMÉTRICOS · TEATRO ROMEA</small><h4>${S.nick}</h4><div class="big">${S.xp} XP</div><small>${nDone()} de ${M.length} figuras · Nivel ${lv} ${nm}</small><div style="display:flex;justify-content:center;gap:4px;margin-top:10px;flex-wrap:wrap">${M.filter(m=>S.done[m.id]).map(m=>`<span style="width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center">${IC[m.ic].replace('viewBox','width="24" height="24" viewBox')}</span>`).join('')||'🔍'}</div></div>
+   <div class="row2"><button class="p" onclick="copyShare()">📋 Copiar</button><button onclick="closeSheet()">Cerrar</button></div>`;
+  document.getElementById('ov').classList.add('on')}
+function closeSheet(){document.getElementById('ov').classList.remove('on')}
+function copyShare(){const [lv,nm]=lvlName();const t=`🏛️ Cazadores Geométricos · Teatro Romea\n${S.nick}: ${S.xp} XP · ${nDone()}/${M.length} figuras · Nivel ${lv} ${nm}`;try{navigator.clipboard.writeText(t).then(()=>toast('Copiado ✔'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}}
+
+/* ---------- Profe ---------- */
+const FAKE=[['Pablo Perpendicular','CG-7K2P',0,12,5],['Beatriz Bisectriz','CG-Q4ZT',1,10,4],['Marta Mediatriz','CG-M9XA',2,8,3],['Carlos Compás','CG-3HNR',3,7,2],['Sara Simetría','CG-8TLV',4,5,2],['Tomás Tangente','CG-2WDF',5,4,1],['Elena Escuadra','CG-5RJC',0,2,0]];
+function profTab(i,el){document.querySelectorAll('.ptabs button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');const b=document.getElementById('profBody');
+  if(i===0){let works=[];FAKE.forEach(([n,id,a,d,l])=>{for(let k=0;k<l;k++){const m=M[(k*3+a)%M.length];works.push({n,id,a,m,ok:k%3!==1})}});
+    const real=Object.entries(LAMS).map(([k,u])=>({n:S.nick,id:S.id,a:S.av,m:M.find(x=>x.id===k),u,ok:false}));
+    b.innerHTML=`<div class="board">${[...real,...works].map(w=>`<div class="work"><div class="pp">${w.u?`<img src="${w.u}" alt="">`:paper(w.m)}</div><div class="who"><i style="--c:${AV[w.a].c}">${AV[w.a].s}</i><div><b>${w.n}</b><small>${w.id} · ${w.m.name}</small></div></div><div class="st ${w.ok?'':'p'}">${w.ok?'✔ Revisada':'● Pendiente de revisar'}</div></div>`).join('')}</div>`}
+  else b.innerHTML=FAKE.map(([n,id,a,d,l])=>`<div class="stu" style="--c:${AV[a].c}"><div class="a">${AV[a].s}</div><div><b>${n}</b><small>${id} · ${d}/${M.length} figuras · ${l} láminas · ${d*60+l*30} XP</small><div class="pb"><i style="width:${d/M.length*100}%"></i></div></div><div class="ms">${Math.round(d/M.length*100)}%</div></div>`).join('')}
+
+if(location.search.includes('prof'))S.role='pr';
+if(location.search.includes('demo')){S.role='al';S.nick='Pablo Perpendicular';S.id='CG-7K2P';S.seenHelp=1;if(location.search.includes('done')){M.slice(0,5).forEach(m=>S.done[m.id]=1);S.xp=420}if(location.search.includes('all')){M.forEach(m=>S.done[m.id]=1);S.xp=900}}
+if(location.search.includes('still')){const st=document.createElement('style');st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}.d{stroke-dashoffset:0!important}.pt{transform:none!important}';document.head.appendChild(st)}
+if(location.search.includes('tp'))setTimeout(teleport,1500);
+renderAvs();if(location.search.includes('nosplash')){document.getElementById('splash').style.display='none';S.snd=false;setTimeout(startApp,50)}else splash();
+</script>
+</div>
+</body>
+</html>
